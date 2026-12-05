@@ -3115,7 +3115,7 @@
   function heroGearOverlayHtml(gears, includeWeapons = true) {
     const backGears = ["aura", "cape", "phoenix_wing"];
     const frontGears = ["sword", "dual_blade", "shield", "dragon_shield", "crown", "halo_ring"];
-    const layer = (g, z) => `<img src="${assetUrl(`redesign/hero/layers/${g}.png`)}" alt="" draggable="false" style="position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:${z}; pointer-events:none;">`;
+    const layer = (g, z) => `<img src="${assetUrl(`redesign/hero/layers/${g}.png`)}" alt="" draggable="false" style="position:absolute; left:50%; top:0; width:170%; height:100%; transform:translateX(-50%); object-fit:contain; z-index:${z}; pointer-events:none;">`;
     const selected = Array.isArray(gears) ? gears : [];
     const back = backGears.filter(g => selected.includes(g)).map(g => layer(g, 1)).join("");
     const front = frontGears.filter(g => selected.includes(g) && (includeWeapons || !["sword", "dual_blade", "shield", "dragon_shield"].includes(g))).map(g => layer(g, 3)).join("");
