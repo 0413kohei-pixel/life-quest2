@@ -2246,21 +2246,6 @@
     </div>
   </div>
 
-<script src="assets-data-01.js"></script>
-<script src="assets-data-02.js"></script>
-<script src="assets-data-03.js"></script>
-<script src="assets-data-04.js"></script>
-<script src="assets-data-05.js"></script>
-<script src="assets-data-06.js"></script>
-<script src="assets-data-07.js"></script>
-<script src="assets-data-08.js"></script>
-<script src="assets-data-09.js"></script>
-<script src="assets-data-10.js"></script>
-<script src="assets-data-11.js"></script>
-<script src="assets-data-12.js"></script>
-<script src="assets-data-13.js"></script>
-<script src="assets-data-14.js"></script>
-<script src="assets-data-15.js"></script>
 <script>
   const WEEKDAY_NAMES = ["日", "月", "火", "水", "木", "金", "土"];
 
@@ -2343,15 +2328,25 @@
   ];
 
   const COORD_GEARS = [
-    { id: "sword", name: "⚔️ 勇者の剣", slot: "weapon", reqLv: 2, forgeReqLv: 0 },
-    { id: "shield", name: "🛡️ 蒼の盾", slot: "weapon", reqLv: 4, forgeReqLv: 0 },
+    { id: "spiky_red", name: "🔥 スパイキー赤髪", slot: "hair", reqLv: 1, forgeReqLv: 0 },
+    { id: "long_brown", name: "🌰 ロングヘア", slot: "hair", reqLv: 3, forgeReqLv: 0 },
+    { id: "ponytail", name: "🎀 ポニーテール", slot: "hair", reqLv: 6, forgeReqLv: 0 },
+    { id: "mohawk", name: "⚡ モヒカン", slot: "hair", reqLv: 10, forgeReqLv: 0 },
+    { id: "neat_brown", name: "✨ 整髪ヘア", slot: "hair", reqLv: 14, forgeReqLv: 0 },
+    { id: "long_silver", name: "❄️ 銀髪ロング", slot: "hair", reqLv: 1, forgeReqLv: 5, cost: { wood: 14, iron: 12, diamond: 1 } },
+    { id: "crown_set", name: "👑 王冠＋赤髪セット", slot: "head", reqLv: 12, forgeReqLv: 0 },
+    { id: "wizard_set", name: "🧙 ウィザードハット＋ロング", slot: "head", reqLv: 15, forgeReqLv: 0 },
+    { id: "headband_set", name: "🥷 忍者頭巾＋ポニーテール", slot: "head", reqLv: 10, forgeReqLv: 0 },
+    { id: "halo_set", name: "💫 光輪＋整髪セット", slot: "head", reqLv: 1, forgeReqLv: 10, cost: { wood: 24, iron: 24, diamond: 3 } },
+    { id: "helmet_set", name: "🪖 騎士兜＋金髪セット", slot: "head", reqLv: 1, forgeReqLv: 6, cost: { wood: 16, iron: 18, diamond: 1 } },
+    { id: "hood_set", name: "🌿 フード＋茶髪セット", slot: "head", reqLv: 8, forgeReqLv: 0 },
     { id: "cape", name: "🧣 英雄のマント", slot: "back", reqLv: 6, forgeReqLv: 0 },
-    { id: "crown", name: "👑 王者の冠", slot: "head", reqLv: 12, forgeReqLv: 0 },
-    { id: "aura", name: "🔥 覇王の炎オーラ", slot: "aura", reqLv: 18, forgeReqLv: 0 },
-    { id: "dual_blade", name: "🗡️ 紅蓮の双剣", slot: "weapon", reqLv: 1, forgeReqLv: 3, cost: { wood: 10, iron: 10, diamond: 1 } },
-    { id: "dragon_shield", name: "🐉 竜鱗の大盾", slot: "weapon", reqLv: 1, forgeReqLv: 5, cost: { wood: 14, iron: 16, diamond: 1 } },
     { id: "phoenix_wing", name: "🪽 不死鳥の翼", slot: "back", reqLv: 1, forgeReqLv: 8, cost: { wood: 20, iron: 18, diamond: 2 } },
-    { id: "halo_ring", name: "💫 聖光の光輪", slot: "head", reqLv: 1, forgeReqLv: 10, cost: { wood: 24, iron: 24, diamond: 3 } }
+    { id: "angel_wing", name: "🪽 天使の翼", slot: "back", reqLv: 16, forgeReqLv: 0 },
+    { id: "dragon_wing", name: "🐉 竜の翼", slot: "back", reqLv: 1, forgeReqLv: 7, cost: { wood: 18, iron: 16, diamond: 2 } },
+    { id: "flame_aura", name: "🔥 覇王の炎オーラ", slot: "aura", reqLv: 18, forgeReqLv: 0 },
+    { id: "ice_aura", name: "❄️ 氷結オーラ", slot: "aura", reqLv: 1, forgeReqLv: 5, cost: { wood: 14, iron: 16, diamond: 1 } },
+    { id: "holy_aura", name: "✨ 聖光オーラ", slot: "aura", reqLv: 20, forgeReqLv: 0 }
   ];
 
   // 鍛冶屋で購入できる「相棒用装備・持ち物」
@@ -3109,17 +3104,19 @@
   function heroAssetPath(coord) {
     const outfit = (coord && coord.outfit) || "adventurer";
     const color = (coord && coord.color) || "red";
-    return outfit === "adventurer" ? `redesign/hero/base/colors/${color}.png` : `redesign/hero/base/outfits/${outfit}.png`;
+    return outfit === "adventurer" ? `redesign/hero2/colors/${color}.png` : `redesign/hero2/outfits/${outfit}.png`;
   }
 
   function heroGearOverlayHtml(gears, includeWeapons = true) {
-    const backGears = ["aura", "cape", "phoenix_wing"];
-    const frontGears = ["sword", "dual_blade", "shield", "dragon_shield", "crown", "halo_ring"];
-    const layer = (g, z) => `<img src="${assetUrl(`redesign/hero/layers/${g}.png`)}" alt="" draggable="false" style="position:absolute; left:50%; top:0; width:170%; height:100%; transform:translateX(-50%); object-fit:contain; z-index:${z}; pointer-events:none;">`;
+    const layer = (path, z) => `<img src="${assetUrl(path)}" alt="" draggable="false" style="position:absolute; left:50%; top:0; width:170%; height:100%; transform:translateX(-50%); object-fit:contain; z-index:${z}; pointer-events:none;">`;
     const selected = Array.isArray(gears) ? gears : [];
-    const back = backGears.filter(g => selected.includes(g)).map(g => layer(g, 1)).join("");
-    const front = frontGears.filter(g => selected.includes(g) && (includeWeapons || !["sword", "dual_blade", "shield", "dragon_shield"].includes(g))).map(g => layer(g, 3)).join("");
-    return back + front;
+    const back = ["cape", "phoenix_wing", "angel_wing", "dragon_wing"].filter(g => selected.includes(g)).map(g => layer(`redesign/hero2/gear/${g}.png`, 1)).join("");
+    const aura = ["flame_aura", "ice_aura", "holy_aura"].filter(g => selected.includes(g)).map(g => layer(`redesign/hero2/gear/${g}.png`, 3)).join("");
+    const hairIds = ["spiky_red", "long_brown", "ponytail", "mohawk", "neat_brown", "long_silver"];
+    const headIds = ["crown_set", "wizard_set", "headband_set", "halo_set", "helmet_set", "hood_set"];
+    const head = headIds.filter(g => selected.includes(g)).map(g => layer(`redesign/hero2/head/${g}.png`, 4)).join("");
+    const hair = head ? "" : (hairIds.filter(g => selected.includes(g)).map(g => layer(`redesign/hero2/hair/${g}.png`, 4)).join("") || layer("redesign/hero2/hair/spiky_red.png", 4));
+    return back + aura + hair + head;
   }
 
   function renderHeroImageHtml(options = {}) {
@@ -3319,6 +3316,13 @@
     }
     if (!Array.isArray(merged.craftedColors)) merged.craftedColors = [];
     if (!Array.isArray(merged.craftedGears)) merged.craftedGears = [];
+    if (!merged.hero2Migrated) {
+      const gearMap = { sword: "flame_aura", shield: "angel_wing", crown: "crown_set", aura: "flame_aura", dual_blade: "dragon_wing", dragon_shield: "ice_aura", halo_ring: "halo_set" };
+      const mapIds = arr => [...new Set((arr || []).map(id => gearMap[id] || id).filter(id => COORD_GEARS.some(g => g.id === id)))];
+      merged.heroCoord.gears = mapIds(merged.heroCoord.gears);
+      merged.craftedGears = mapIds(merged.craftedGears);
+      merged.hero2Migrated = true;
+    }
     if (!Array.isArray(merged.customChainMenus)) merged.customChainMenus = [];
     if (!Array.isArray(merged.cheatDays)) merged.cheatDays = [];
     if (!Array.isArray(merged.bodyMetrics)) merged.bodyMetrics = [];
@@ -5588,10 +5592,10 @@
       btn.type = "button";
       btn.className = `coord-item ${coord.outfit === o.id ? "active" : ""} ${canUnlock ? "" : "locked"}`;
       if (!canUnlock) {
-        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/base/outfits/${o.id}.png`)}" alt="" draggable="false" style="height:72px; object-fit:contain; display:block; margin:0 auto 4px; filter:grayscale(0.55) brightness(0.7);"><div>${o.name} (${isForgeItem ? `鍛冶Lv.${o.forgeReqLv}` : `Lv.${o.reqLv}`})</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero2/outfits/${o.id}.png`)}" alt="" draggable="false" style="height:72px; object-fit:contain; display:block; margin:0 auto 4px; filter:grayscale(0.55) brightness(0.7);"><div>${o.name} (${isForgeItem ? `鍛冶Lv.${o.forgeReqLv}` : `Lv.${o.reqLv}`})</div>`;
       } else if (isForgeItem && !isCrafted) {
         const costStr = `🪵${o.cost.wood} 🪨${o.cost.iron}${o.cost.diamond ? ` 💎${o.cost.diamond}` : ""}`;
-        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/base/outfits/${o.id}.png`)}" alt="" draggable="false" style="height:72px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${o.name}</div><div style="font-size:0.64rem;color:#fbbf24;">🔨 開発: ${costStr}</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero2/outfits/${o.id}.png`)}" alt="" draggable="false" style="height:72px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${o.name}</div><div style="font-size:0.64rem;color:#fbbf24;">🔨 開発: ${costStr}</div>`;
         btn.addEventListener("click", () => {
           if (appData.wood < o.cost.wood || appData.iron < o.cost.iron || appData.diamond < o.cost.diamond) {
             showToast("素材が足りません！");
@@ -5605,7 +5609,7 @@
           showToast(`🧥 新服装「${o.name}」を開発・着替えました！`);
         });
       } else {
-        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/base/outfits/${o.id}.png`)}" alt="" draggable="false" style="height:72px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${coord.outfit === o.id ? "✅ " : ""}${o.name}</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero2/outfits/${o.id}.png`)}" alt="" draggable="false" style="height:72px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${coord.outfit === o.id ? "✅ " : ""}${o.name}</div>`;
         btn.addEventListener("click", () => {
           appData.heroCoord.outfit = o.id;
           saveData(); renderCoordModal(); renderAll();
@@ -5626,10 +5630,10 @@
       btn.className = `coord-item ${coord.color === c.id ? "active" : ""} ${canUnlock ? "" : "locked"}`;
 
       if (!canUnlock) {
-        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/base/colors/${c.id}.png`)}" alt="" draggable="false" style="height:64px; object-fit:contain; display:block; margin:0 auto 4px;">${c.name} <span style="color:#94a3b8;font-size:0.65rem;">(${isForgeItem ? `鍛冶Lv.${c.forgeReqLv}` : `Lv.${c.reqLv}`})</span>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero2/colors/${c.id}.png`)}" alt="" draggable="false" style="height:64px; object-fit:contain; display:block; margin:0 auto 4px;">${c.name} <span style="color:#94a3b8;font-size:0.65rem;">(${isForgeItem ? `鍛冶Lv.${c.forgeReqLv}` : `Lv.${c.reqLv}`})</span>`;
       } else if (isForgeItem && !isCrafted) {
         const costStr = `🪵${c.cost.wood} 🪨${c.cost.iron}${c.cost.diamond ? ` 💎${c.cost.diamond}` : ""}`;
-        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/base/colors/${c.id}.png`)}" alt="" draggable="false" style="height:64px; object-fit:contain; display:block; margin:0 auto 4px;">${c.name}<div style="font-size:0.64rem;color:#fbbf24;margin-top:2px;">🔨 開発: ${costStr}</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero2/colors/${c.id}.png`)}" alt="" draggable="false" style="height:64px; object-fit:contain; display:block; margin:0 auto 4px;">${c.name}<div style="font-size:0.64rem;color:#fbbf24;margin-top:2px;">🔨 開発: ${costStr}</div>`;
         btn.addEventListener("click", () => {
           if (appData.wood < c.cost.wood || appData.iron < c.cost.iron || appData.diamond < c.cost.diamond) {
             showToast("素材が足りません！");
@@ -5646,7 +5650,7 @@
           showToast(`⚒️ 新カラー「${c.name}」を開発・装備しました！`);
         });
       } else {
-        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/base/colors/${c.id}.png`)}" alt="" draggable="false" style="height:64px; object-fit:contain; display:block; margin:0 auto 4px;">${c.name}`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero2/colors/${c.id}.png`)}" alt="" draggable="false" style="height:64px; object-fit:contain; display:block; margin:0 auto 4px;">${c.name}`;
         btn.addEventListener("click", () => {
           appData.heroCoord.color = c.id;
           saveData(); renderCoordModal(); renderAll();
@@ -5669,10 +5673,10 @@
       btn.className = `coord-item ${isEquipped ? "active" : ""} ${canUnlock ? "" : "locked"}`;
 
       if (!canUnlock) {
-        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/icons/${g.id}.png`)}" alt="" draggable="false" style="height:76px; object-fit:contain; display:block; margin:0 auto 4px; filter:grayscale(0.55) brightness(0.7);"><div>${g.name} (${isForgeItem ? `鍛冶Lv.${g.forgeReqLv}` : `Lv.${g.reqLv}`})</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero2/icons/${g.id}.png`)}" alt="" draggable="false" style="height:76px; object-fit:contain; display:block; margin:0 auto 4px; filter:grayscale(0.55) brightness(0.7);"><div>${g.name} (${isForgeItem ? `鍛冶Lv.${g.forgeReqLv}` : `Lv.${g.reqLv}`})</div>`;
       } else if (isForgeItem && !isCrafted) {
         const costStr = `🪵${g.cost.wood} 🪨${g.cost.iron}${g.cost.diamond ? ` 💎${g.cost.diamond}` : ""}`;
-        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/icons/${g.id}.png`)}" alt="" draggable="false" style="height:76px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${g.name}</div><div style="font-size:0.64rem;color:#fbbf24;margin-top:2px;">🔨 開発: ${costStr}</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero2/icons/${g.id}.png`)}" alt="" draggable="false" style="height:76px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${g.name}</div><div style="font-size:0.64rem;color:#fbbf24;margin-top:2px;">🔨 開発: ${costStr}</div>`;
         btn.addEventListener("click", () => {
           if (appData.wood < g.cost.wood || appData.iron < g.cost.iron || appData.diamond < g.cost.diamond) {
             showToast("素材が足りません！");
@@ -5689,7 +5693,7 @@
           showToast(`⚔️ 新装備「${g.name}」を開発・装備しました！`);
         });
       } else {
-        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/icons/${g.id}.png`)}" alt="" draggable="false" style="height:76px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${isEquipped ? "✅ " : ""}${g.name}</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero2/icons/${g.id}.png`)}" alt="" draggable="false" style="height:76px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${isEquipped ? "✅ " : ""}${g.name}</div>`;
         btn.addEventListener("click", () => {
           if (!appData.heroCoord.gears) appData.heroCoord.gears = [];
           const idx = appData.heroCoord.gears.indexOf(g.id);
@@ -5707,8 +5711,11 @@
 
   function equipHeroGearWithSlotLimit(gearObj) {
     if (!appData.heroCoord.gears) appData.heroCoord.gears = [];
-    const slot = gearObj.slot || "weapon";
-    const maxAllowed = slot === "weapon" ? 2 : 1;
+    const slot = gearObj.slot || "hair";
+    if (slot === "hair" || slot === "head") {
+      appData.heroCoord.gears = appData.heroCoord.gears.filter(id => { const d = COORD_GEARS.find(x => x.id === id); return !d || (d.slot !== "hair" && d.slot !== "head"); });
+    }
+    const maxAllowed = 1;
     const sameSlotIds = appData.heroCoord.gears.filter(id => {
       const def = COORD_GEARS.find(x => x.id === id);
       return def && def.slot === slot;
@@ -5716,7 +5723,7 @@
     if (sameSlotIds.length >= maxAllowed) {
       const removeId = sameSlotIds[0];
       appData.heroCoord.gears = appData.heroCoord.gears.filter(id => id !== removeId);
-      showToast(`部位上限（${slot === "weapon" ? "武器2枠" : "1枠"}）のため古い装備と入れ替えました`);
+      showToast("同じ部位の装備と入れ替えました");
     }
     appData.heroCoord.gears.push(gearObj.id);
   }
