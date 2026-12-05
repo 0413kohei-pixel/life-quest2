@@ -2899,7 +2899,26 @@
   };
 
   function canMonsterLearnTm(monster, tm) {
-    return tm.compatAttrs.includes(monster.attr) || tm.compatArts.includes(monster.art);
+    // 技属性はモンスター自身の属性と一致するものだけ習得できる
+    return tm.attr === monster.attr;
+  }
+
+  // 習得技をモンスター自身の属性に合わせる（威力・分類・効果・習得Lvはそのまま）
+  const SKILL_ATTR_PREFIX = { grass: "リーフ", water: "アクア", fire: "フレイム", light: "シャイン", dark: "シャドウ" };
+  const SKILL_ATTR_JP = { grass: "草", water: "水", fire: "火", light: "光", dark: "闇" };
+  function adaptLearnsetToAttr(learnset, attr) {
+    const stripWords = ["火の", "狐火", "神楽火", "紅蓮", "ブレイズ", "マグマ", "太陽の", "氷の", "絶氷の", "絶対零度", "水の", "水鉄砲", "アクア", "ハイドロ", "タイダル", "深海の", "アビス", "閃光", "霊光", "天照", "影", "暗黒の", "玄武の", "北天", "サンダー", "炎"];
+    return learnset.map(sk => {
+      if (sk.attr === attr) return { ...sk, origName: sk.name };
+      let core = sk.name;
+      stripWords.forEach(w => { core = core.split(w).join(""); });
+      if (!core) core = "アタック";
+      const name = SKILL_ATTR_PREFIX[attr] + core;
+      const desc = sk.cat === "status"
+        ? sk.desc
+        : `${SKILL_ATTR_JP[attr]}属性の${sk.cat === "physical" ? "物理" : "特殊"}技（威力${sk.power}）`;
+      return { ...sk, name, attr, desc, origName: sk.name };
+    });
   }
 
   // 技分類イラストバッジ（物理・特殊・変化を一目で識別）
@@ -2973,7 +2992,7 @@
       evoType,
       evoLv2,
       evoLv3,
-      learnset: arch.learnset,
+      learnset: adaptLearnsetToAttr(arch.learnset, vari.attr),
       perkType: arch.perkType,
       perkLabel: arch.perkLabel,
       perkVal: arch.perkVal,
@@ -3044,7 +3063,7 @@
     const tmIds = (appData.buddyLearnedTms && appData.buddyLearnedTms[id]) || [];
     tmIds.forEach(tid => {
       const tm = TM_SKILLS_40.find(x => x.id === tid);
-      if (tm && !pool.some(p => p.name === tm.name)) {
+      if (tm && tm.attr === m.attr && !pool.some(p => p.name === tm.name)) {
         pool.push({ ...tm, source: tm.num });
       }
     });
@@ -3055,7 +3074,7 @@
   function getMonsterEquippedSkills(id) {
     const pool = getMonsterUnlockedSkills(id);
     const savedNames = (appData.buddyEquippedSkills && appData.buddyEquippedSkills[id]) || [];
-    let eq = savedNames.map(n => pool.find(sk => sk.name === n)).filter(Boolean);
+    let eq = savedNames.map(n => pool.find(sk => sk.name === n || sk.origName === n)).filter(Boolean);
     if (eq.length === 0) {
       eq = pool.slice(0, 4);
     }
