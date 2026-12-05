@@ -2258,6 +2258,9 @@
 <script src="assets-data-10.js"></script>
 <script src="assets-data-11.js"></script>
 <script src="assets-data-12.js"></script>
+<script src="assets-data-13.js"></script>
+<script src="assets-data-14.js"></script>
+<script src="assets-data-15.js"></script>
 <script>
   const WEEKDAY_NAMES = ["日", "月", "火", "水", "木", "金", "土"];
 
@@ -2369,14 +2372,89 @@
     { id: "golden", name: "👑 黄金神殿", cost: { wood: 20, iron: 20, diamond: 3 }, roofMain: "#f59e0b", roofSide: "#b45309", wallMain: "#fef9c3", wallSide: "#fde047", trim: "#d97706" }
   ];
 
-  // 実績・トロフィー定義
+  // 実績・トロフィー定義（60個：段階条件＋進捗表示）
+  function trophyTownTotal(d) { const b=d.buildings||{}; return (b.house||0)+(b.gym||0)+(b.forge||0)+(b.vault||0); }
+  function trophyBuildingMax(d) { const b=d.buildings||{}; return Math.max(b.house||0,b.gym||0,b.forge||0,b.vault||0); }
+  function trophyMealTotal(d) { return Object.values(d.mealLogs||{}).reduce((a,b)=>a+(Array.isArray(b)?b.length:0),0); }
+  function trophyMealDays(d) { return Object.values(d.mealLogs||{}).filter(b=>Array.isArray(b)&&b.length>0).length; }
+  function trophyActionTotal(d) { return Object.values(d.actionLogs||{}).reduce((a,b)=>a+(Array.isArray(b)?b.length:0),0); }
+  function trophyActionDays(d) { return Object.values(d.actionLogs||{}).filter(b=>Array.isArray(b)&&b.length>0).length; }
+  function trophyCraftTotal(d) { return (d.craftedOutfits||[]).length+(d.craftedColors||[]).length+(d.craftedGears||[]).length; }
+  function trophyBuddyMaxLevel(d) {
+    const ids=Object.keys(d.buddyExpMap||{}).map(Number).filter(Boolean);
+    if (!ids.length || typeof getBuddyLevelInfo!=="function") return 1;
+    return Math.max(...ids.map(id=>getBuddyLevelInfo(id).lv));
+  }
+  function makeTrophy(id,name,desc,rewardCrystal,category,tier,progress) {
+    return { id,name,desc,rewardCrystal,category,tier,progress,check:d=>{ const p=progress(d); return p[0]>=p[1]; } };
+  }
   const TROPHIES_DEF = [
-    { id: "tr_hero5", name: "🌟 冒険者の覚醒", desc: "主人公Lv.5到達", rewardCrystal: 150, check: d => d.level >= 5 },
-    { id: "tr_town10", name: "🏰 開拓都市の主", desc: "拠点総合Lv.10到達", rewardCrystal: 200, check: d => ((d.buildings.house||0)+(d.buildings.gym||0)+(d.buildings.forge||0)+(d.buildings.vault||0)) >= 10 },
-    { id: "tr_dex10", name: "🐉 幻獣コレクター", desc: "幻獣図鑑10種発見", rewardCrystal: 200, check: d => (d.unlockedIds||[]).length >= 10 },
-    { id: "tr_meal7", name: "🥗 ボディメイク鉄人", desc: "食事記録を累計15回入力", rewardCrystal: 150, check: d => Object.values(d.mealLogs||{}).reduce((a,b)=>a+b.length, 0) >= 15 },
-    { id: "tr_raid1", name: "⚔️ レイドスレイヤー", desc: "週間レイドボスを1体討伐", rewardCrystal: 300, check: d => (d.raidDefeatedCount||0) >= 1 },
-    { id: "tr_forge5", name: "⚒️ 伝説の鍛冶師", desc: "クラフト鍛冶工房Lv.5到達", rewardCrystal: 250, check: d => (d.buildings.forge||0) >= 5 }
+    makeTrophy("tr_hero5","🌟 冒険者の覚醒","主人公Lv.5到達",150,"主人公","銅",d=>[d.level||1,5]),
+    makeTrophy("tr_hero10","🌟 駆け出しの英雄","主人公Lv.10到達",200,"主人公","銅",d=>[d.level||1,10]),
+    makeTrophy("tr_hero20","⚔️ 熟練の開拓者","主人公Lv.20到達",350,"主人公","銀",d=>[d.level||1,20]),
+    makeTrophy("tr_hero30","🛡️ 拠点の守護者","主人公Lv.30到達",600,"主人公","金",d=>[d.level||1,30]),
+    makeTrophy("tr_hero40","👑 伝説への道","主人公Lv.40到達",1000,"主人公","金",d=>[d.level||1,40]),
+    makeTrophy("tr_hero50","🏆 LIFE QUESTマスター","主人公Lv.50到達",2000,"主人公","プラチナ",d=>[d.level||1,50]),
+
+    makeTrophy("tr_town10","🏰 開拓都市の主","拠点総合Lv.10到達",200,"拠点","銅",d=>[trophyTownTotal(d),10]),
+    makeTrophy("tr_town25","🏘️ 発展する村","拠点総合Lv.25到達",300,"拠点","銅",d=>[trophyTownTotal(d),25]),
+    makeTrophy("tr_town50","🏙️ 繁栄の街","拠点総合Lv.50到達",600,"拠点","銀",d=>[trophyTownTotal(d),50]),
+    makeTrophy("tr_town80","🌆 大都市の礎","拠点総合Lv.80到達",1000,"拠点","金",d=>[trophyTownTotal(d),80]),
+    makeTrophy("tr_town120","👑 王都完成","拠点総合Lv.120到達",2500,"拠点","プラチナ",d=>[trophyTownTotal(d),120]),
+    makeTrophy("tr_building10","🏠 施設の成長","いずれかの建物Lv.10到達",250,"拠点","銅",d=>[trophyBuildingMax(d),10]),
+    makeTrophy("tr_building20","🏯 名建築","いずれかの建物Lv.20到達",600,"拠点","銀",d=>[trophyBuildingMax(d),20]),
+    makeTrophy("tr_building30","✨ 完成形の施設","いずれかの建物Lv.30到達",1200,"拠点","金",d=>[trophyBuildingMax(d),30]),
+    makeTrophy("tr_forge5","⚒️ 伝説の鍛冶師","クラフト鍛冶工房Lv.5到達",250,"拠点","銅",d=>[(d.buildings&&d.buildings.forge)||0,5]),
+
+    makeTrophy("tr_dex10","🐉 幻獣コレクター","幻獣図鑑10種発見",200,"幻獣","銅",d=>[(d.unlockedIds||[]).length,10]),
+    makeTrophy("tr_dex25","📖 幻獣研究者","幻獣図鑑25種発見",350,"幻獣","銅",d=>[(d.unlockedIds||[]).length,25]),
+    makeTrophy("tr_dex50","🔮 幻獣博士","幻獣図鑑50種発見",700,"幻獣","銀",d=>[(d.unlockedIds||[]).length,50]),
+    makeTrophy("tr_dex75","🌌 幻獣賢者","幻獣図鑑75種発見",1200,"幻獣","金",d=>[(d.unlockedIds||[]).length,75]),
+    makeTrophy("tr_dex100","👑 図鑑コンプリート","幻獣図鑑100種発見",3000,"幻獣","プラチナ",d=>[(d.unlockedIds||[]).length,100]),
+    makeTrophy("tr_buddy25","🤝 相棒との絆","いずれかの幻獣Lv.25到達",300,"幻獣","銅",d=>[trophyBuddyMaxLevel(d),25]),
+    makeTrophy("tr_buddy50","💪 頼れる相棒","いずれかの幻獣Lv.50到達",700,"幻獣","銀",d=>[trophyBuddyMaxLevel(d),50]),
+    makeTrophy("tr_buddy75","🔥 覚醒する相棒","いずれかの幻獣Lv.75到達",1200,"幻獣","金",d=>[trophyBuddyMaxLevel(d),75]),
+    makeTrophy("tr_buddy100","🌟 幻獣の頂点","いずれかの幻獣Lv.100到達",2500,"幻獣","プラチナ",d=>[trophyBuddyMaxLevel(d),100]),
+    makeTrophy("tr_evo3","🦋 進化の目撃者","第3形態へ覚醒した幻獣1種",500,"幻獣","銀",d=>[(d.evolvedStage3Ids||[]).length,1]),
+    makeTrophy("tr_shiny1","✨ 色違いとの出会い","色違い幻獣を1種発見",800,"幻獣","金",d=>[(d.shinyUnlockedIds||[]).length,1]),
+
+    makeTrophy("tr_raid1","⚔️ レイドスレイヤー","週間レイドボスを1体討伐",300,"バトル","銅",d=>[d.raidDefeatedCount||0,1]),
+    makeTrophy("tr_raid3","🗡️ レイドハンター","週間レイドボスを累計3体討伐",500,"バトル","銀",d=>[d.raidDefeatedCount||0,3]),
+    makeTrophy("tr_raid5","🛡️ レイドの英雄","週間レイドボスを累計5体討伐",800,"バトル","金",d=>[d.raidDefeatedCount||0,5]),
+    makeTrophy("tr_raid10","👑 レイド征服者","週間レイドボスを累計10体討伐",1500,"バトル","プラチナ",d=>[d.raidDefeatedCount||0,10]),
+    makeTrophy("tr_arena10","🏟️ アリーナの挑戦者","アリーナで累計10勝",400,"バトル","銀",d=>[d.arenaWinCount||0,10]),
+    makeTrophy("tr_arena30","🏆 アリーナ王者","アリーナで累計30勝",1000,"バトル","金",d=>[d.arenaWinCount||0,30]),
+    makeTrophy("tr_expedition10","🗺️ 遠征隊長","遠征報酬を累計10回受け取る",400,"バトル","銀",d=>[d.expeditionClaimCount||0,10]),
+    makeTrophy("tr_expedition30","🌍 世界を巡る者","遠征報酬を累計30回受け取る",1000,"バトル","金",d=>[d.expeditionClaimCount||0,30]),
+
+    makeTrophy("tr_meal7","🥗 ボディメイク鉄人","食事記録を累計15回入力",150,"生活記録","銅",d=>[trophyMealTotal(d),15]),
+    makeTrophy("tr_meal50","🍱 食事記録の達人","食事記録を累計50回入力",300,"生活記録","銅",d=>[trophyMealTotal(d),50]),
+    makeTrophy("tr_meal100","🥩 PFC管理者","食事記録を累計100回入力",600,"生活記録","銀",d=>[trophyMealTotal(d),100]),
+    makeTrophy("tr_meal250","👑 食生活の支配者","食事記録を累計250回入力",1200,"生活記録","金",d=>[trophyMealTotal(d),250]),
+    makeTrophy("tr_mealdays7","📅 一週間の記録","食事を記録した日が累計7日",250,"生活記録","銅",d=>[trophyMealDays(d),7]),
+    makeTrophy("tr_mealdays30","🗓️ 一か月の記録","食事を記録した日が累計30日",700,"生活記録","銀",d=>[trophyMealDays(d),30]),
+    makeTrophy("tr_body7","⚖️ 体重記録スタート","体重・体脂肪を累計7日記録",250,"生活記録","銅",d=>[(d.bodyMetrics||[]).length,7]),
+    makeTrophy("tr_body30","📈 変化を見える化","体重・体脂肪を累計30日記録",700,"生活記録","銀",d=>[(d.bodyMetrics||[]).length,30]),
+    makeTrophy("tr_body90","🏆 ボディメイク継続者","体重・体脂肪を累計90日記録",1500,"生活記録","金",d=>[(d.bodyMetrics||[]).length,90]),
+    makeTrophy("tr_streak7","🔥 一週間継続","7日連続ログイン",300,"生活記録","銅",d=>[d.streak||0,7]),
+    makeTrophy("tr_streak30","🔥🔥 一か月継続","30日連続ログイン",1000,"生活記録","金",d=>[d.streak||0,30]),
+    makeTrophy("tr_streak100","🌋 習慣の化身","100日連続ログイン",3000,"生活記録","プラチナ",d=>[d.streak||0,100]),
+
+    makeTrophy("tr_action50","✅ 行動開始","アクションを累計50回達成",250,"行動","銅",d=>[trophyActionTotal(d),50]),
+    makeTrophy("tr_action100","🚀 行動力アップ","アクションを累計100回達成",400,"行動","銅",d=>[trophyActionTotal(d),100]),
+    makeTrophy("tr_action250","💪 継続する力","アクションを累計250回達成",700,"行動","銀",d=>[trophyActionTotal(d),250]),
+    makeTrophy("tr_action500","🏃 止まらない開拓者","アクションを累計500回達成",1200,"行動","金",d=>[trophyActionTotal(d),500]),
+    makeTrophy("tr_action1000","👑 行動の覇者","アクションを累計1000回達成",2500,"行動","プラチナ",d=>[trophyActionTotal(d),1000]),
+    makeTrophy("tr_actiondays7","📆 行動の一週間","アクションを達成した日が累計7日",250,"行動","銅",d=>[trophyActionDays(d),7]),
+    makeTrophy("tr_actiondays30","🗓️ 行動の一か月","アクションを達成した日が累計30日",700,"行動","銀",d=>[trophyActionDays(d),30]),
+    makeTrophy("tr_actiondays90","🌟 習慣化マスター","アクションを達成した日が累計90日",1500,"行動","金",d=>[trophyActionDays(d),90]),
+
+    makeTrophy("tr_craft3","🔨 クラフト入門","衣装・色・装備を累計3種クラフト",300,"クラフト","銅",d=>[trophyCraftTotal(d),3]),
+    makeTrophy("tr_craft6","⚒️ 職人の手","衣装・色・装備を累計6種クラフト",600,"クラフト","銀",d=>[trophyCraftTotal(d),6]),
+    makeTrophy("tr_craft10","👑 装備コレクター","衣装・色・装備を累計10種クラフト",1200,"クラフト","金",d=>[trophyCraftTotal(d),10]),
+    makeTrophy("tr_deco6","🌸 拠点デコレーター","デコレーションを6種解放",800,"クラフト","金",d=>[(d.unlockedDecos||[]).length,6]),
+    makeTrophy("tr_theme4","🏰 テーマコレクター","拠点テーマを4種解放",1000,"クラフト","金",d=>[(d.unlockedThemes||[]).length,4]),
+    makeTrophy("tr_buddygear3","🎒 相棒の装備係","相棒用装備を3種所有",600,"クラフト","銀",d=>[(d.ownedBuddyGears||[]).length,3])
   ];
 
   const WEEKLY_BOSSES = [
@@ -3023,32 +3101,25 @@
     return embedded && embedded[path] ? embedded[path] : `../assets/${path}`;
   }
 
-  function monsterAssetPath(m) {
-    const variant = MONSTER_VARIANT_IDS[Math.floor((m.id - 1) / 10)] || "leaf";
-    return `monsters/dex/${String(m.id).padStart(3, "0")}-${m.art}-${variant}.png`;
+  function monsterAssetPath(m, stage = 1) {
+    const st = Math.max(1, Math.min(3, stage || 1));
+    return `redesign/monsters/${String(m.id).padStart(3, "0")}-stage${st}.png`;
   }
 
   function heroAssetPath(coord) {
     const outfit = (coord && coord.outfit) || "adventurer";
     const color = (coord && coord.color) || "red";
-    return outfit === "adventurer" ? `hero/colors/${color}.png` : `hero/outfits/${outfit}.png`;
+    return outfit === "adventurer" ? `redesign/hero/base/colors/${color}.png` : `redesign/hero/base/outfits/${outfit}.png`;
   }
 
   function heroGearOverlayHtml(gears, includeWeapons = true) {
-    const positions = {
-      aura: "left:50%; bottom:-2%; width:128%; transform:translateX(-50%); z-index:1; opacity:0.92;",
-      phoenix_wing: "left:50%; top:16%; width:138%; transform:translateX(-50%); z-index:1;",
-      cape: "left:50%; top:20%; width:104%; transform:translateX(-50%); z-index:1;",
-      crown: "left:50%; top:-5%; width:44%; transform:translateX(-50%); z-index:3;",
-      halo_ring: "left:50%; top:-11%; width:62%; transform:translateX(-50%); z-index:3;",
-      sword: "right:-16%; bottom:16%; width:42%; z-index:3;",
-      dual_blade: "left:50%; bottom:4%; width:62%; transform:translateX(-50%); z-index:3;",
-      shield: "left:-16%; bottom:16%; width:44%; z-index:3;",
-      dragon_shield: "left:-16%; bottom:16%; width:44%; z-index:3;"
-    };
-    return (Array.isArray(gears) ? gears : []).filter(g => positions[g] && (includeWeapons || !["sword", "dual_blade", "shield", "dragon_shield"].includes(g))).map(g =>
-      `<img src="${assetUrl(`hero/gears/${g}.png`)}" alt="" draggable="false" style="position:absolute; ${positions[g]} pointer-events:none;">`
-    ).join("");
+    const backGears = ["aura", "cape", "phoenix_wing"];
+    const frontGears = ["sword", "dual_blade", "shield", "dragon_shield", "crown", "halo_ring"];
+    const layer = (g, z) => `<img src="${assetUrl(`redesign/hero/layers/${g}.png`)}" alt="" draggable="false" style="position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:${z}; pointer-events:none;">`;
+    const selected = Array.isArray(gears) ? gears : [];
+    const back = backGears.filter(g => selected.includes(g)).map(g => layer(g, 1)).join("");
+    const front = frontGears.filter(g => selected.includes(g) && (includeWeapons || !["sword", "dual_blade", "shield", "dragon_shield"].includes(g))).map(g => layer(g, 3)).join("");
+    return back + front;
   }
 
   function renderHeroImageHtml(options = {}) {
@@ -3062,13 +3133,11 @@
   function renderMonsterSvg(m, size = 56, level = 1, forceShiny = null) {
     const stage = getBuddyEvolutionStage(level, m.id);
     const isShiny = forceShiny !== null ? forceShiny : (typeof appData !== "undefined" && Array.isArray(appData.shinyActiveIds) && appData.shinyActiveIds.includes(m.id));
-    const overlay = stage >= 2
-      ? `<img src="${assetUrl(`monsters/overlays/evolution-stage${stage >= 3 ? 3 : 2}.png`)}" alt="" draggable="false" style="position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none;">`
-      : "";
+    const overlay = "";
     const shiny = isShiny
       ? `<span style="position:absolute; left:4%; top:0; color:#fef08a; font-size:${Math.max(10, size * 0.24)}px; text-shadow:0 0 6px #38bdf8; pointer-events:none;">✦</span><span style="position:absolute; right:4%; bottom:2%; color:#f9a8d4; font-size:${Math.max(9, size * 0.2)}px; text-shadow:0 0 6px #ec4899; pointer-events:none;">✦</span>`
       : "";
-    return `<span style="position:relative; display:inline-block; width:${size}px; height:${size}px; vertical-align:middle;"><img src="${assetUrl(monsterAssetPath(m))}" alt="${m.name}" draggable="false" style="width:100%; height:100%; object-fit:contain; display:block; filter:${isShiny ? "hue-rotate(55deg) saturate(1.35) brightness(1.08) " : ""}drop-shadow(0 3px 3px rgba(0,0,0,0.35));">${overlay}${shiny}</span>`;
+    return `<span style="position:relative; display:inline-block; width:${size}px; height:${size}px; vertical-align:middle;"><img src="${assetUrl(monsterAssetPath(m, stage))}" alt="${m.name}" draggable="false" style="width:100%; height:100%; object-fit:contain; display:block; filter:${isShiny ? "hue-rotate(55deg) saturate(1.35) brightness(1.08) " : ""}drop-shadow(0 3px 3px rgba(0,0,0,0.35));">${overlay}${shiny}</span>`;
   }
 
   // ワンタッチタスク初期4項目（①再出品 ②PA ③筋トレ ④リペア）
@@ -3148,6 +3217,8 @@
     shinyActiveIds: [],
     arenaDate: "",
     arenaBattlesToday: 0,
+    arenaWinCount: 0,
+    expeditionClaimCount: 0,
     dailyFirst3Date: "",
     dailyFirst3Done: 0,
     customChainMenus: [],
@@ -3263,6 +3334,8 @@
     merged.evoStones = Object.assign({}, base.evoStones, merged.evoStones || {});
     if (!Array.isArray(merged.evolvedStage3Ids)) merged.evolvedStage3Ids = [];
     if (!Array.isArray(merged.expeditions)) merged.expeditions = [];
+    if (typeof merged.arenaWinCount !== "number") merged.arenaWinCount = 0;
+    if (typeof merged.expeditionClaimCount !== "number") merged.expeditionClaimCount = 0;
     if (!Array.isArray(merged.ownedTms)) merged.ownedTms = [];
     if (!merged.buddyLearnedTms || typeof merged.buddyLearnedTms !== "object") merged.buddyLearnedTms = {};
     if (!merged.buddyEquippedSkills || typeof merged.buddyEquippedSkills !== "object") merged.buddyEquippedSkills = {};
@@ -3611,11 +3684,16 @@
     progText.textContent = `${claimed.size} / ${TROPHIES_DEF.length}`;
     grid.innerHTML = TROPHIES_DEF.map(tr => {
       const isUnlocked = claimed.has(tr.id);
+      const prog = tr.progress ? tr.progress(appData) : [isUnlocked ? 1 : 0, 1];
+      const cur = Math.min(prog[0], prog[1]);
+      const pct = prog[1] > 0 ? Math.min(100, Math.round((cur / prog[1]) * 100)) : 100;
       return `
         <div class="trophy-item ${isUnlocked ? "unlocked" : ""}">
+          <div style="font-size:0.62rem; color:#93c5fd; font-weight:800;">${tr.category || "実績"}・${tr.tier || ""}</div>
           <div style="font-size:0.75rem; font-weight:900; color:${isUnlocked ? "#fde047" : "#cbd5e1"};">${isUnlocked ? "✅ " : "🔒 "}${tr.name}</div>
           <div style="font-size:0.65rem; color:#94a3b8; margin:2px 0;">${tr.desc}</div>
-          <div style="font-size:0.64rem; color:#6ee7b7; font-weight:bold;">報酬：🔮 +${tr.rewardCrystal}</div>
+          <div style="height:6px; background:#1e293b; border-radius:999px; overflow:hidden; margin:5px 0 3px;"><div style="height:100%; width:${pct}%; background:linear-gradient(90deg,#38bdf8,#fbbf24);"></div></div>
+          <div style="display:flex; justify-content:space-between; gap:6px; font-size:0.64rem;"><span style="color:#cbd5e1; font-weight:bold;">${cur} / ${prog[1]}</span><span style="color:#6ee7b7; font-weight:bold;">報酬：🔮 +${tr.rewardCrystal}</span></div>
         </div>
       `;
     }).join("");
@@ -3957,14 +4035,10 @@
     const seasonBgMap = { winter: "winter", newyear: "winter", christmas: "winter", sakura: "spring", rain: "summer", summer: "summer", halloween: "autumn", autumn: "autumn" };
     const seasonBg = seasonBgMap[theme.id] || "summer";
     const townThemeId = appData.townTheme || "standard";
-    const bgPath = townThemeId !== "standard" ? `town/customization/themes/${townThemeId}/background.webp` : `town/bg-${seasonBg}.webp`;
-    const themeFilter = townThemeId === "japanese" ? "sepia(0.28) saturate(1.12)" : townThemeId === "cyber" ? "hue-rotate(14deg) saturate(1.25) brightness(0.96)" : townThemeId === "golden" ? "sepia(0.38) saturate(1.3) brightness(1.05)" : "";
+    const bgPath = townThemeId !== "standard" ? `redesign/themes/${townThemeId}/background.webp` : `town/bg-${seasonBg}.webp`;
     function buildingAssetPath(bId, lv) {
-      if (lv >= 30) return `buildings/${bId}/lv30.png`;
-      if (lv >= 20) return `buildings/${bId}/lv20.png`;
-      if (townThemeId !== "standard") return `town/customization/themes/${townThemeId}/${bId}.png`;
-      if (lv >= 10) return `buildings/${bId}/lv10.png`;
-      return `buildings/${bId}.png`;
+      const stageLv = lv >= 30 ? 30 : (lv >= 20 ? 20 : 10);
+      return `redesign/themes/${townThemeId}/buildings/${bId}/lv${stageLv}.png`;
     }
 
     function buildingHtml(bId, cxPct, bottomPct, widthPct, zIndex) {
@@ -3973,13 +4047,13 @@
       const endTime = appData.buildingTimers && appData.buildingTimers[bId];
       const isUnderConstruction = Boolean(endTime);
       const isReadyToClaim = isUnderConstruction && Date.now() >= endTime;
-      const imgFilter = `${lv === 0 ? "grayscale(0.75) brightness(0.7) " : ""}${lv >= 20 ? themeFilter : ""}`;
+      const imgFilter = lv === 0 ? "grayscale(0.75) brightness(0.7)" : ""; const imgScale = lv >= 30 ? 1.12 : (lv >= 20 ? 1.02 : 0.9);
       const overlay = isUnderConstruction
         ? `<div style="position:absolute; left:50%; top:36%; transform:translateX(-50%); background:${isReadyToClaim ? "#10b981" : "rgba(9,13,22,0.92)"}; color:${isReadyToClaim ? "#000" : "#fde047"}; border:1px solid ${isReadyToClaim ? "#ffffff" : "#f59e0b"}; border-radius:6px; padding:2px 8px; font-size:0.62rem; font-weight:900; white-space:nowrap; z-index:4;">${isReadyToClaim ? "✨ 完成！" : "🔨 工事中"}</div>`
         : "";
       return `
         <div class="town-building-clickable" data-building-id="${bId}" style="position:absolute; left:${cxPct}%; bottom:${bottomPct}%; width:${widthPct}%; transform:translateX(-50%); cursor:pointer; z-index:${zIndex};">
-          <img src="${assetUrl(buildingAssetPath(bId, lv))}" alt="${def.shortLabel}" draggable="false" style="width:100%; display:block; filter:${imgFilter} drop-shadow(0 6px 6px rgba(0,0,0,0.35));">
+          <img src="${assetUrl(buildingAssetPath(bId, lv))}" alt="${def.shortLabel}" draggable="false" style="width:100%; display:block; transform:scale(${imgScale}); transform-origin:50% 100%; filter:${imgFilter} drop-shadow(0 6px 6px rgba(0,0,0,0.35));">
           ${overlay}
         </div>
       `;
@@ -3997,16 +4071,16 @@
       const pos = getDecoPos(d.id);
       const isSelected = d.id === selDecoId;
       return `
-        <div class="draggable-deco" data-deco-id="${d.id}" style="position:absolute; left:${(pos.x / 400 * 100).toFixed(2)}%; top:${(pos.y / 245 * 100).toFixed(2)}%; width:8%; transform:translate(-50%,-100%); cursor:grab; z-index:5;">
+        <div class="draggable-deco" data-deco-id="${d.id}" style="position:absolute; left:${(pos.x / 400 * 100).toFixed(2)}%; top:${(pos.y / 245 * 100).toFixed(2)}%; width:${d.id === "sakura_tree" ? 11 : (d.id === "fountain" ? 10 : 8.5)}%; transform:translate(-50%,-100%); cursor:grab; z-index:5;">
           ${isSelected ? `<div style="position:absolute; left:50%; top:45%; width:120%; padding-top:120%; transform:translate(-50%,-50%); border:1.5px dashed #38bdf8; border-radius:50%; background:rgba(56,189,248,0.15);"></div>` : ""}
-          <img src="${assetUrl(`town/customization/decos/${d.id}.png`)}" alt="${d.name}" draggable="false" style="width:100%; display:block; position:relative; filter:drop-shadow(0 4px 4px rgba(0,0,0,0.35));">
+          <img src="${assetUrl(`redesign/decos/${d.id}.png`)}" alt="${d.name}" draggable="false" style="width:100%; display:block; position:relative; filter:drop-shadow(0 4px 4px rgba(0,0,0,0.35));">
         </div>
       `;
     }).join("");
 
     const buddyStage = getBuddyEvolutionStage(buddyLv, buddy.id);
     const buddyShiny = (appData.shinyActiveIds || []).includes(buddy.id);
-    const buddyHtml = `<div id="townBuddyClickable" style="position:absolute; left:55.5%; bottom:5.5%; height:22.2%; aspect-ratio:1/1; transform:translateX(-50%); cursor:pointer; z-index:6;"><img src="${assetUrl(monsterAssetPath(buddy))}" alt="${buddy.name}" draggable="false" style="width:100%; height:100%; object-fit:contain; display:block; filter:${buddyShiny ? "hue-rotate(55deg) saturate(1.35) brightness(1.08) " : ""}drop-shadow(0 5px 5px rgba(0,0,0,0.4));">${buddyShiny ? `<span style="position:absolute; right:2%; top:0; color:#fef08a; text-shadow:0 0 6px #38bdf8; pointer-events:none;">✦</span>` : ""}${buddyStage >= 2 ? `<img src="${assetUrl(`monsters/overlays/evolution-stage${buddyStage >= 3 ? 3 : 2}.png`)}" alt="" draggable="false" style="position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none;">` : ""}</div>`;
+    const buddyHtml = `<div id="townBuddyClickable" style="position:absolute; left:55.5%; bottom:5.5%; height:22.2%; aspect-ratio:1/1; transform:translateX(-50%); cursor:pointer; z-index:6;"><img src="${assetUrl(monsterAssetPath(buddy, buddyStage))}" alt="${buddy.name}" draggable="false" style="width:100%; height:100%; object-fit:contain; display:block; filter:${buddyShiny ? "hue-rotate(55deg) saturate(1.35) brightness(1.08) " : ""}drop-shadow(0 5px 5px rgba(0,0,0,0.4));">${buddyShiny ? `<span style="position:absolute; right:2%; top:0; color:#fef08a; text-shadow:0 0 6px #38bdf8; pointer-events:none;">✦</span>` : ""}</div>`;
 
     return `
       <div id="townMainStage" style="position:relative; width:100%; height:100%; overflow:hidden; user-select:none; -webkit-user-select:none; touch-action:none;">
@@ -4021,7 +4095,7 @@
           ${labelHtml(slots.frontLeft || "house", 22.5, 86.5)}
           ${labelHtml(slots.frontRight || "vault", 77.5, 86.5)}
           ${decosHtml}
-          ${renderHeroImageHtml({ id: "townHeroClickable", style: "position:absolute; left:45.5%; bottom:5%; height:19.2%; transform:translateX(-50%); cursor:pointer; z-index:6;", includeWeapons: false })}
+          ${renderHeroImageHtml({ id: "townHeroClickable", style: "position:absolute; left:45.5%; bottom:5%; height:19.2%; transform:translateX(-50%); cursor:pointer; z-index:6;", includeWeapons: true })}
           ${buddyHtml}
           <div style="position:absolute; top:2%; left:50%; transform:translateX(-50%); background:rgba(28,25,23,0.92); border:1px solid #fbbf24; border-radius:999px; padding:1px 10px; color:#fef08a; font-size:0.66rem; font-weight:900; white-space:nowrap; z-index:7;">開拓Lv.${totalProsperityLv}</div>
         </div>
@@ -4700,6 +4774,7 @@
         const area = EXPEDITION_AREAS.find(a => a.id === ex.areaId) || EXPEDITION_AREAS[0];
         const m = MONSTER_DEX.find(x => x.id === ex.monsterId) || MONSTER_DEX[0];
         appData.expeditions.splice(idx, 1);
+        appData.expeditionClaimCount = (appData.expeditionClaimCount || 0) + 1;
 
         const isBonusAttr = m.attr === area.bonusAttr;
         const stoneChance = (area.id === "ruins" ? 0.65 : (area.id === "volcano" ? 0.5 : 0.4)) + (isBonusAttr ? 0.25 : 0);
@@ -4907,7 +4982,7 @@
       btn.type = "button";
       btn.className = `coord-item ${isActive ? "active" : ""}`;
       if (isUnlocked) {
-        btn.innerHTML = `<img src="${assetUrl(`town/customization/themes/${t.id}/background.webp`)}" alt="" draggable="false" style="width:100%; height:54px; object-fit:cover; border-radius:6px; display:block; margin-bottom:4px;"><div>${isActive ? "✅ " : ""}${t.name}</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/themes/${t.id}/preview.webp`)}" alt="" draggable="false" style="width:100%; height:54px; object-fit:cover; border-radius:6px; display:block; margin-bottom:4px;"><div>${isActive ? "✅ " : ""}${t.name}</div>`;
         btn.addEventListener("click", () => {
           appData.townTheme = t.id;
           saveData(); renderAll();
@@ -4915,7 +4990,7 @@
         });
       } else {
         const costStr = `🪵${t.cost.wood} 🪨${t.cost.iron}${t.cost.diamond ? ` 💎${t.cost.diamond}` : ""}`;
-        btn.innerHTML = `<img src="${assetUrl(`town/customization/themes/${t.id}/background.webp`)}" alt="" draggable="false" style="width:100%; height:54px; object-fit:cover; border-radius:6px; display:block; margin-bottom:4px; filter:grayscale(0.35) brightness(0.75);"><div>${t.name}</div><div style="font-size:0.64rem;color:#fbbf24;">🔨 解放: ${costStr}</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/themes/${t.id}/preview.webp`)}" alt="" draggable="false" style="width:100%; height:54px; object-fit:cover; border-radius:6px; display:block; margin-bottom:4px; filter:grayscale(0.35) brightness(0.75);"><div>${t.name}</div><div style="font-size:0.64rem;color:#fbbf24;">🔨 解放: ${costStr}</div>`;
         btn.addEventListener("click", () => {
           if (appData.wood < t.cost.wood || appData.iron < t.cost.iron || appData.diamond < t.cost.diamond) {
             showToast("素材が足りません！");
@@ -4991,7 +5066,7 @@
       btn.type = "button";
       btn.className = `coord-item ${isPlaced ? "active" : ""}`;
       if (isUnlocked) {
-        btn.innerHTML = `<img src="${assetUrl(`town/customization/decos/${d.id}.png`)}" alt="" draggable="false" style="height:52px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${isPlaced ? "✅ 設置中: " : "📦 保管中: "}${d.name}</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/decos/${d.id}.png`)}" alt="" draggable="false" style="height:76px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${isPlaced ? "✅ 設置中: " : "📦 保管中: "}${d.name}</div>`;
         btn.addEventListener("click", () => {
           if (!appData.activeDecos) appData.activeDecos = [];
           const idx = appData.activeDecos.indexOf(d.id);
@@ -5005,7 +5080,7 @@
         });
       } else {
         const costStr = `🪵${d.cost.wood} 🪨${d.cost.iron}${d.cost.diamond ? ` 💎${d.cost.diamond}` : ""}`;
-        btn.innerHTML = `<img src="${assetUrl(`town/customization/decos/${d.id}.png`)}" alt="" draggable="false" style="height:52px; object-fit:contain; display:block; margin:0 auto 4px; filter:grayscale(0.35) brightness(0.75);"><div>${d.name}</div><div style="font-size:0.64rem;color:#fbbf24;">🔨 作成: ${costStr}</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/decos/${d.id}.png`)}" alt="" draggable="false" style="height:76px; object-fit:contain; display:block; margin:0 auto 4px; filter:grayscale(0.35) brightness(0.75);"><div>${d.name}</div><div style="font-size:0.64rem;color:#fbbf24;">🔨 作成: ${costStr}</div>`;
         btn.addEventListener("click", () => {
           if (appData.wood < d.cost.wood || appData.iron < d.cost.iron || appData.diamond < d.cost.diamond) {
             showToast("素材が足りません！");
@@ -5504,10 +5579,10 @@
       btn.type = "button";
       btn.className = `coord-item ${coord.outfit === o.id ? "active" : ""} ${canUnlock ? "" : "locked"}`;
       if (!canUnlock) {
-        btn.innerHTML = `<img src="${assetUrl(`hero/outfits/${o.id}.png`)}" alt="" draggable="false" style="height:72px; object-fit:contain; display:block; margin:0 auto 4px; filter:grayscale(0.55) brightness(0.7);"><div>${o.name} (${isForgeItem ? `鍛冶Lv.${o.forgeReqLv}` : `Lv.${o.reqLv}`})</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/base/outfits/${o.id}.png`)}" alt="" draggable="false" style="height:72px; object-fit:contain; display:block; margin:0 auto 4px; filter:grayscale(0.55) brightness(0.7);"><div>${o.name} (${isForgeItem ? `鍛冶Lv.${o.forgeReqLv}` : `Lv.${o.reqLv}`})</div>`;
       } else if (isForgeItem && !isCrafted) {
         const costStr = `🪵${o.cost.wood} 🪨${o.cost.iron}${o.cost.diamond ? ` 💎${o.cost.diamond}` : ""}`;
-        btn.innerHTML = `<img src="${assetUrl(`hero/outfits/${o.id}.png`)}" alt="" draggable="false" style="height:72px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${o.name}</div><div style="font-size:0.64rem;color:#fbbf24;">🔨 開発: ${costStr}</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/base/outfits/${o.id}.png`)}" alt="" draggable="false" style="height:72px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${o.name}</div><div style="font-size:0.64rem;color:#fbbf24;">🔨 開発: ${costStr}</div>`;
         btn.addEventListener("click", () => {
           if (appData.wood < o.cost.wood || appData.iron < o.cost.iron || appData.diamond < o.cost.diamond) {
             showToast("素材が足りません！");
@@ -5521,7 +5596,7 @@
           showToast(`🧥 新服装「${o.name}」を開発・着替えました！`);
         });
       } else {
-        btn.innerHTML = `<img src="${assetUrl(`hero/outfits/${o.id}.png`)}" alt="" draggable="false" style="height:72px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${coord.outfit === o.id ? "✅ " : ""}${o.name}</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/base/outfits/${o.id}.png`)}" alt="" draggable="false" style="height:72px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${coord.outfit === o.id ? "✅ " : ""}${o.name}</div>`;
         btn.addEventListener("click", () => {
           appData.heroCoord.outfit = o.id;
           saveData(); renderCoordModal(); renderAll();
@@ -5542,10 +5617,10 @@
       btn.className = `coord-item ${coord.color === c.id ? "active" : ""} ${canUnlock ? "" : "locked"}`;
 
       if (!canUnlock) {
-        btn.innerHTML = `<img src="${assetUrl(`hero/colors/${c.id}.png`)}" alt="" draggable="false" style="height:64px; object-fit:contain; display:block; margin:0 auto 4px;">${c.name} <span style="color:#94a3b8;font-size:0.65rem;">(${isForgeItem ? `鍛冶Lv.${c.forgeReqLv}` : `Lv.${c.reqLv}`})</span>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/base/colors/${c.id}.png`)}" alt="" draggable="false" style="height:64px; object-fit:contain; display:block; margin:0 auto 4px;">${c.name} <span style="color:#94a3b8;font-size:0.65rem;">(${isForgeItem ? `鍛冶Lv.${c.forgeReqLv}` : `Lv.${c.reqLv}`})</span>`;
       } else if (isForgeItem && !isCrafted) {
         const costStr = `🪵${c.cost.wood} 🪨${c.cost.iron}${c.cost.diamond ? ` 💎${c.cost.diamond}` : ""}`;
-        btn.innerHTML = `<img src="${assetUrl(`hero/colors/${c.id}.png`)}" alt="" draggable="false" style="height:64px; object-fit:contain; display:block; margin:0 auto 4px;">${c.name}<div style="font-size:0.64rem;color:#fbbf24;margin-top:2px;">🔨 開発: ${costStr}</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/base/colors/${c.id}.png`)}" alt="" draggable="false" style="height:64px; object-fit:contain; display:block; margin:0 auto 4px;">${c.name}<div style="font-size:0.64rem;color:#fbbf24;margin-top:2px;">🔨 開発: ${costStr}</div>`;
         btn.addEventListener("click", () => {
           if (appData.wood < c.cost.wood || appData.iron < c.cost.iron || appData.diamond < c.cost.diamond) {
             showToast("素材が足りません！");
@@ -5562,7 +5637,7 @@
           showToast(`⚒️ 新カラー「${c.name}」を開発・装備しました！`);
         });
       } else {
-        btn.innerHTML = `<img src="${assetUrl(`hero/colors/${c.id}.png`)}" alt="" draggable="false" style="height:64px; object-fit:contain; display:block; margin:0 auto 4px;">${c.name}`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/base/colors/${c.id}.png`)}" alt="" draggable="false" style="height:64px; object-fit:contain; display:block; margin:0 auto 4px;">${c.name}`;
         btn.addEventListener("click", () => {
           appData.heroCoord.color = c.id;
           saveData(); renderCoordModal(); renderAll();
@@ -5585,10 +5660,10 @@
       btn.className = `coord-item ${isEquipped ? "active" : ""} ${canUnlock ? "" : "locked"}`;
 
       if (!canUnlock) {
-        btn.innerHTML = `<img src="${assetUrl(`hero/gears/${g.id}.png`)}" alt="" draggable="false" style="height:52px; object-fit:contain; display:block; margin:0 auto 4px; filter:grayscale(0.55) brightness(0.7);"><div>${g.name} (${isForgeItem ? `鍛冶Lv.${g.forgeReqLv}` : `Lv.${g.reqLv}`})</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/icons/${g.id}.png`)}" alt="" draggable="false" style="height:76px; object-fit:contain; display:block; margin:0 auto 4px; filter:grayscale(0.55) brightness(0.7);"><div>${g.name} (${isForgeItem ? `鍛冶Lv.${g.forgeReqLv}` : `Lv.${g.reqLv}`})</div>`;
       } else if (isForgeItem && !isCrafted) {
         const costStr = `🪵${g.cost.wood} 🪨${g.cost.iron}${g.cost.diamond ? ` 💎${g.cost.diamond}` : ""}`;
-        btn.innerHTML = `<img src="${assetUrl(`hero/gears/${g.id}.png`)}" alt="" draggable="false" style="height:52px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${g.name}</div><div style="font-size:0.64rem;color:#fbbf24;margin-top:2px;">🔨 開発: ${costStr}</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/icons/${g.id}.png`)}" alt="" draggable="false" style="height:76px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${g.name}</div><div style="font-size:0.64rem;color:#fbbf24;margin-top:2px;">🔨 開発: ${costStr}</div>`;
         btn.addEventListener("click", () => {
           if (appData.wood < g.cost.wood || appData.iron < g.cost.iron || appData.diamond < g.cost.diamond) {
             showToast("素材が足りません！");
@@ -5605,7 +5680,7 @@
           showToast(`⚔️ 新装備「${g.name}」を開発・装備しました！`);
         });
       } else {
-        btn.innerHTML = `<img src="${assetUrl(`hero/gears/${g.id}.png`)}" alt="" draggable="false" style="height:52px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${isEquipped ? "✅ " : ""}${g.name}</div>`;
+        btn.innerHTML = `<img src="${assetUrl(`redesign/hero/icons/${g.id}.png`)}" alt="" draggable="false" style="height:76px; object-fit:contain; display:block; margin:0 auto 4px;"><div>${isEquipped ? "✅ " : ""}${g.name}</div>`;
         btn.addEventListener("click", () => {
           if (!appData.heroCoord.gears) appData.heroCoord.gears = [];
           const idx = appData.heroCoord.gears.indexOf(g.id);
@@ -6622,6 +6697,7 @@
         appData.buddyExpMap[myMon.id] = (appData.buddyExpMap[myMon.id] || 0) + 50;
         rewTxt = "🔮+40 / 🍬アメS+1 / 相棒+50EXP！";
       }
+      appData.arenaWinCount = (appData.arenaWinCount || 0) + 1;
       arenaState.log = `🎉 ${actionMsg} 勝利報酬：${rewTxt}`;
       triggerJuice(true); saveData(); renderAll(); renderArenaModal();
       return;
