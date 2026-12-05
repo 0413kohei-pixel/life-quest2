@@ -3204,7 +3204,8 @@
     unlockedDecos: [],
     activeDecos: [],
     decoPositions: {},
-    selectedDecoId: "fountain",
+    selectedDecoId: null,
+    decoSelectionClearedV1: true,
     seasonOverride: "auto",
     heroCoord: { outfit: "adventurer", color: "red", gears: [] },
     craftedOutfits: [],
@@ -3310,7 +3311,7 @@
     if (!Array.isArray(merged.unlockedDecos)) merged.unlockedDecos = [];
     if (!Array.isArray(merged.activeDecos)) merged.activeDecos = [];
     if (!merged.decoPositions || typeof merged.decoPositions !== "object") merged.decoPositions = {};
-    if (!merged.selectedDecoId) merged.selectedDecoId = "fountain";
+    if (!merged.decoSelectionClearedV1) { merged.selectedDecoId = null; merged.decoSelectionClearedV1 = true; }
     if (!merged.heroCoord || typeof merged.heroCoord !== "object") merged.heroCoord = { outfit: "adventurer", color: "red", gears: [] };
     if (!merged.heroCoord.outfit) merged.heroCoord.outfit = "adventurer";
     if (!Array.isArray(merged.heroCoord.gears)) {
@@ -4066,12 +4067,13 @@
     }
 
     const activeDecos = appData.activeDecos || [];
-    const selDecoId = appData.selectedDecoId || "fountain";
+    const selDecoId = appData.selectedDecoId || null;
     const decosHtml = TOWN_DECOS.filter(d => activeDecos.includes(d.id)).map(d => {
       const pos = getDecoPos(d.id);
       const isSelected = d.id === selDecoId;
       return `
         <div class="draggable-deco" data-deco-id="${d.id}" style="position:absolute; left:${(pos.x / 400 * 100).toFixed(2)}%; top:${(pos.y / 245 * 100).toFixed(2)}%; width:${d.id === "sakura_tree" ? 11 : (d.id === "fountain" ? 10 : 8.5)}%; transform:translate(-50%,-100%); cursor:grab; z-index:5;">
+          ${isSelected ? `<div style="position:absolute; left:50%; top:45%; width:120%; padding-top:120%; transform:translate(-50%,-50%); border:1.5px dashed #38bdf8; border-radius:50%; background:rgba(56,189,248,0.15);"></div>` : ""}
           <img src="${assetUrl(`redesign/decos/${d.id}.png`)}" alt="${d.name}" draggable="false" style="width:100%; display:block; position:relative; filter:drop-shadow(0 4px 4px rgba(0,0,0,0.35));">
         </div>
       `;
@@ -4097,6 +4099,7 @@
           ${renderHeroImageHtml({ id: "townHeroClickable", style: "position:absolute; left:45.5%; bottom:5%; height:19.2%; transform:translateX(-50%); cursor:pointer; z-index:6;", includeWeapons: true })}
           ${buddyHtml}
           <div style="position:absolute; top:2%; left:50%; transform:translateX(-50%); background:rgba(28,25,23,0.92); border:1px solid #fbbf24; border-radius:999px; padding:1px 10px; color:#fef08a; font-size:0.66rem; font-weight:900; white-space:nowrap; z-index:7;">開拓Lv.${totalProsperityLv}</div>
+          ${selDecoId ? `<button type="button" id="decoConfirmBtn" style="position:absolute; left:50%; bottom:2%; transform:translateX(-50%); z-index:9; background:#059669; color:#fff; border:2px solid #a7f3d0; border-radius:999px; padding:6px 18px; font-size:0.78rem; font-weight:900; box-shadow:0 4px 10px rgba(0,0,0,0.45); cursor:pointer;">✅ 配置決定</button>` : ""}
         </div>
       </div>
     `;
@@ -4107,6 +4110,16 @@
     const stage = document.querySelector("#townMainStage .town-scene");
     if (!stage) return;
 
+    const decoConfirmBtn = document.getElementById("decoConfirmBtn");
+    if (decoConfirmBtn) {
+      decoConfirmBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        appData.selectedDecoId = null;
+        saveData();
+        renderAll();
+        showToast("✅ デコレーションの配置を決定しました");
+      });
+    }
     const heroEl = document.getElementById("townHeroClickable");
     if (heroEl) {
       heroEl.addEventListener("click", (e) => {
@@ -5108,10 +5121,7 @@
       return;
     }
 
-    if (!activeDecos.includes(appData.selectedDecoId)) {
-      appData.selectedDecoId = activeDecos[0];
-    }
-    const targetDeco = TOWN_DECOS.find(d => d.id === appData.selectedDecoId) || TOWN_DECOS[0];
+    const targetDeco = TOWN_DECOS.find(d => d.id === appData.selectedDecoId) || TOWN_DECOS.find(d => d.id === activeDecos[0]) || TOWN_DECOS[0];
     const curPos = getDecoPos(targetDeco.id);
 
     posPanel.innerHTML = `
