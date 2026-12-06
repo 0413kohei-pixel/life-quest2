@@ -1773,6 +1773,7 @@
       <button type="button" class="dex-filter-btn" data-filter="R">R</button>
       <button type="button" class="dex-filter-btn" data-filter="N">N</button>
     </div>
+    <div id="dexPickerBar"></div>
     <div class="dex-grid" id="dexGrid"></div>
   </div>
 
@@ -3336,6 +3337,8 @@
     buddyNicknames: {},
     gachaPityCount: 0,
     shinyUnlockedIds: [],
+    favoriteMonsterIds: [],
+    monsterPickerPrefs: { sort: "level", dir: "desc", attr: "ALL", rarity: "ALL", query: "" },
     shinyActiveIds: [],
     arenaDate: "",
     arenaBattlesToday: 0,
@@ -3404,6 +3407,8 @@
     if (!merged.buddyNicknames || typeof merged.buddyNicknames !== "object") merged.buddyNicknames = {};
     if (!Array.isArray(merged.shinyUnlockedIds)) merged.shinyUnlockedIds = [];
     if (!Array.isArray(merged.shinyActiveIds)) merged.shinyActiveIds = [];
+    if (!Array.isArray(merged.favoriteMonsterIds)) merged.favoriteMonsterIds = [];
+    merged.monsterPickerPrefs = Object.assign({ sort: "level", dir: "desc", attr: "ALL", rarity: "ALL", query: "" }, merged.monsterPickerPrefs || {});
 
     merged.rewardConfig = Object.assign({}, base.rewardConfig, merged.rewardConfig || {});
     if (!merged.buddyExpMap || typeof merged.buddyExpMap !== "object") {
@@ -4606,12 +4611,20 @@
     document.getElementById("dexCountText").textContent = `${unlockedSet.size} / 500`;
     const dexGrid = document.getElementById("dexGrid");
     dexGrid.innerHTML = "";
-    const dexFiltered = MONSTER_DEX.filter(m => {
+    const dexBar = document.getElementById("dexPickerBar");
+    if (dexBar && !dexBar.dataset.bound) { dexBar.innerHTML = monsterPickerBarHtml(); bindMonsterPickerBar(dexBar, renderAll); dexBar.dataset.bound = "1"; }
+    else if (dexBar) { const prefs = getPickerPrefs(); const set = (cls, v) => { const el = dexBar.querySelector(cls); if (el && document.activeElement !== el) el.value = v; }; set(".mp-sort", prefs.sort); set(".mp-dir", prefs.dir); set(".mp-attr", prefs.attr); set(".mp-rarity", prefs.rarity); set(".mp-query", prefs.query || ""); }
+    let dexFiltered = MONSTER_DEX.filter(m => {
       if (currentDexFilter === "UNLOCKED") return unlockedSet.has(m.id);
       if (currentDexFilter === "SHINY") return shinySet.has(m.id);
       if (["SSR", "SR", "R", "N"].includes(currentDexFilter)) return m.rarity === currentDexFilter;
       return true;
     });
+    { const prefs = getPickerPrefs(); const q = (prefs.query || "").trim();
+      dexFiltered = dexFiltered.filter(m => (prefs.attr === "ALL" || m.attr === prefs.attr) && (!q || m.name.includes(q) || getMonsterDisplayName(m.id).includes(q)));
+      const sortedIds = sortMonsterIds(dexFiltered.filter(m => unlockedSet.has(m.id)).map(m => m.id));
+      const rank = new Map(sortedIds.map((id, i) => [id, i]));
+      dexFiltered.sort((a, b) => (rank.has(a.id) ? rank.get(a.id) : 100000 + a.id) - (rank.has(b.id) ? rank.get(b.id) : 100000 + b.id)); }
     dexFiltered.slice(0, dexShowLimit).forEach(m => {
       const unlocked = unlockedSet.has(m.id);
       const isBuddy = appData.buddyId === m.id;
@@ -4634,7 +4647,7 @@
           <span class="dex-rarity" style="background:${badgeColor}; color:#fff;">${m.rarity}</span>
         </div>
         <div class="dex-art">${renderMonsterSvg(m, 52, unlocked ? mLv : 1)}</div>
-        <div class="dex-name">${unlocked ? getMonsterDisplayName(m.id) : "？？？"}</div>
+        <div class="dex-name">${unlocked ? (isFavoriteMonster(m.id) ? "⭐" : "") + getMonsterDisplayName(m.id) : "？？？"}</div>
         <div class="dex-stage-badge">${unlocked ? `Lv.${mLv} (第${mStage}形態)` : "未発見"}</div>
       `;
       dexGrid.appendChild(card);
@@ -4851,6 +4864,82 @@
     }
   }
 
+
+  // ===== モンスター選択ソート/フィルタ（遠征・ジム・図鑑共通） =====
+  const RARITY_RANK = { N: 1, R: 2, SR: 3, SSR: 4 };
+  function getPickerPrefs() {
+    if (!appData.monsterPickerPrefs) appData.monsterPickerPrefs = { sort: "level", dir: "desc", attr: "ALL", rarity: "ALL", query: "" };
+    return appData.monsterPickerPrefs;
+  }
+  function getMonsterPower(id) {
+    const st = getMonsterStats(id);
+    return st.hp + st.atk + st.def + st.spAtk + st.spDef + st.spd;
+  }
+  function isFavoriteMonster(id) { return (appData.favoriteMonsterIds || []).includes(id); }
+  function toggleFavoriteMonster(id) {
+    if (!Array.isArray(appData.favoriteMonsterIds)) appData.favoriteMonsterIds = [];
+    const i = appData.favoriteMonsterIds.indexOf(id);
+    if (i >= 0) appData.favoriteMonsterIds.splice(i, 1); else appData.favoriteMonsterIds.push(id);
+    saveData();
+  }
+  function sortMonsterIds(ids) {
+    const prefs = getPickerPrefs();
+    const acquired = new Map((appData.unlockedIds || []).map((id, i) => [id, i]));
+    const dirMul = prefs.dir === "asc" ? 1 : -1;
+    return ids.slice().sort((a, b) => {
+      const favDiff = (isFavoriteMonster(b) ? 1 : 0) - (isFavoriteMonster(a) ? 1 : 0);
+      if (favDiff) return favDiff;
+      const ma = MONSTER_DEX.find(x => x.id === a), mb = MONSTER_DEX.find(x => x.id === b);
+      let va, vb;
+      if (prefs.sort === "rarity") { va = RARITY_RANK[ma.rarity] || 0; vb = RARITY_RANK[mb.rarity] || 0; }
+      else if (prefs.sort === "power") { va = getMonsterPower(a); vb = getMonsterPower(b); }
+      else if (prefs.sort === "acquired") { va = acquired.get(a) ?? 0; vb = acquired.get(b) ?? 0; }
+      else if (prefs.sort === "name") { return dirMul * getMonsterDisplayName(a).localeCompare(getMonsterDisplayName(b), "ja") || a - b; }
+      else { va = getBuddyLevel(a); vb = getBuddyLevel(b); }
+      return dirMul * (va - vb) || getMonsterPower(b) - getMonsterPower(a) || a - b;
+    });
+  }
+  function filterMonsterIds(ids) {
+    const prefs = getPickerPrefs();
+    const q = (prefs.query || "").trim();
+    return ids.filter(id => {
+      const m = MONSTER_DEX.find(x => x.id === id);
+      if (!m) return false;
+      if (prefs.attr !== "ALL" && m.attr !== prefs.attr) return false;
+      if (prefs.rarity !== "ALL" && m.rarity !== prefs.rarity) return false;
+      if (q && !getMonsterDisplayName(id).includes(q) && !m.name.includes(q)) return false;
+      return true;
+    });
+  }
+  function pickerMonsterIds(ids) { return sortMonsterIds(filterMonsterIds(ids)); }
+  function monsterPickerBarHtml() {
+    const prefs = getPickerPrefs();
+    const sel = "background:#111827; color:#fff; border:1px solid #475569; border-radius:6px; padding:5px; font-size:0.7rem;";
+    const opt = (v, label, cur) => `<option value="${v}" ${v === cur ? "selected" : ""}>${label}</option>`;
+    return `<div class="monster-picker-bar" style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:6px;">
+      <select class="mp-sort" style="${sel}">${opt("level","レベル順",prefs.sort)}${opt("rarity","レア度順",prefs.sort)}${opt("power","戦闘力順",prefs.sort)}${opt("acquired","入手順",prefs.sort)}${opt("name","名前順",prefs.sort)}</select>
+      <select class="mp-dir" style="${sel}">${opt("desc","降順（高い順）",prefs.dir)}${opt("asc","昇順（低い順）",prefs.dir)}</select>
+      <select class="mp-attr" style="${sel}">${opt("ALL","属性：すべて",prefs.attr)}${Object.entries(ATTR_DEFS).map(([k, v]) => opt(k, v.label, prefs.attr)).join("")}</select>
+      <select class="mp-rarity" style="${sel}">${opt("ALL","レア度：すべて",prefs.rarity)}${["SSR","SR","R","N"].map(r => opt(r, r, prefs.rarity)).join("")}</select>
+      <input class="mp-query" type="search" placeholder="🔍 名前検索" value="${(prefs.query || "").replace(/"/g, "&quot;")}" style="${sel} grid-column:1/-1;">
+    </div>`;
+  }
+  function bindMonsterPickerBar(root, rerender) {
+    const bar = root.querySelector(".monster-picker-bar");
+    if (!bar) return;
+    const prefs = getPickerPrefs();
+    bar.querySelector(".mp-sort").addEventListener("change", e => { prefs.sort = e.target.value; saveData(); rerender(); });
+    bar.querySelector(".mp-dir").addEventListener("change", e => { prefs.dir = e.target.value; saveData(); rerender(); });
+    bar.querySelector(".mp-attr").addEventListener("change", e => { prefs.attr = e.target.value; saveData(); rerender(); });
+    bar.querySelector(".mp-rarity").addEventListener("change", e => { prefs.rarity = e.target.value; saveData(); rerender(); });
+    bar.querySelector(".mp-query").addEventListener("change", e => { prefs.query = e.target.value; saveData(); rerender(); });
+  }
+  function monsterOptionHtml(id) {
+    const m = MONSTER_DEX.find(x => x.id === id);
+    const attr = ATTR_DEFS[m.attr] || ATTR_DEFS.fire;
+    return `<option value="${id}">${isFavoriteMonster(id) ? "⭐" : ""}[${m.rarity}/${attr.label}/Lv.${getBuddyLevel(id)}/戦闘力${getMonsterPower(id)}] ${getMonsterDisplayName(id)}</option>`;
+  }
+
   // 🗺️ 幻獣の遠征・冒険（放置探索）レンダリング
   function renderExpeditionSection() {
     const stoneBar = document.getElementById("evoStonesBar");
@@ -4889,23 +4978,36 @@
       html += `
         <div style="background:#090d16; border:1px solid #334155; border-radius:9px; padding:8px;">
           <div style="font-size:0.7rem; color:#bae6fd; font-weight:bold; margin-bottom:5px;">出発枠 (${exps.length}/2)：エリアとモンスターを選択</div>
+          ${monsterPickerBarHtml()}
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:6px;">
             <select id="selExpArea" style="background:#111827; color:#fff; border:1px solid #475569; border-radius:6px; padding:6px; font-size:0.72rem;">
               ${EXPEDITION_AREAS.map(a => `<option value="${a.id}">${a.name} (${Math.round(a.durationSec/3600)}h)</option>`).join("")}
             </select>
             <select id="selExpMon" style="background:#111827; color:#fff; border:1px solid #475569; border-radius:6px; padding:6px; font-size:0.72rem;">
-              ${availableIds.map(id => {
-                const m = MONSTER_DEX.find(x => x.id === id);
-                const attr = ATTR_DEFS[m.attr] || ATTR_DEFS.fire;
-                return `<option value="${id}">[${m.rarity}/${attr.label}/Lv.${getBuddyLevel(id)}] ${getMonsterDisplayName(id)}</option>`;
-              }).join("")}
+              ${pickerMonsterIds(availableIds).map(monsterOptionHtml).join("")}
             </select>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:6px;">
+            <button type="button" id="btnExpRecommend" style="background:#334155; color:#fde047; border:1px solid #f59e0b; border-radius:8px; padding:7px; font-size:0.74rem; font-weight:900; cursor:pointer;">⭐ おすすめ（最強）</button>
+            <button type="button" id="btnExpFavorite" style="background:#334155; color:#fff; border:1px solid #475569; border-radius:8px; padding:7px; font-size:0.74rem; font-weight:900; cursor:pointer;">⭐ お気に入り切替</button>
           </div>
           <button type="button" id="btnStartExpedition" style="width:100%; background:linear-gradient(90deg,#10b981,#0284c7); color:#000; border:none; border-radius:8px; padding:7px; font-size:0.76rem; font-weight:900; cursor:pointer;" ${availableIds.length === 0 ? "disabled" : ""}>🚀 遠征へ出発させる</button>
         </div>
       `;
     }
     panel.innerHTML = html;
+    bindMonsterPickerBar(panel, renderExpeditionSection);
+    const recBtn = panel.querySelector("#btnExpRecommend");
+    if (recBtn) recBtn.addEventListener("click", () => {
+      const best = availableIds.slice().sort((a, b) => getMonsterPower(b) - getMonsterPower(a))[0];
+      const sel = panel.querySelector("#selExpMon");
+      if (best && sel) { if (![...sel.options].some(o => Number(o.value) === best)) { getPickerPrefs().attr = "ALL"; getPickerPrefs().rarity = "ALL"; getPickerPrefs().query = ""; saveData(); renderExpeditionSection(); const s2 = panel.querySelector("#selExpMon"); if (s2) s2.value = String(best); } else sel.value = String(best); }
+    });
+    const favBtn = panel.querySelector("#btnExpFavorite");
+    if (favBtn) favBtn.addEventListener("click", () => {
+      const sel = panel.querySelector("#selExpMon");
+      if (sel && sel.value) { toggleFavoriteMonster(Number(sel.value)); renderExpeditionSection(); const s2 = panel.querySelector("#selExpMon"); if (s2) s2.value = sel.value; }
+    });
 
     const startBtn = panel.querySelector("#btnStartExpedition");
     if (startBtn) {
@@ -6175,7 +6277,7 @@
         totalPendingExp += Math.floor(hrs * expPerHour);
       });
 
-      let html = `
+      let html = monsterPickerBarHtml() + `
         <div style="background:#090d16; border:1px solid #334155; border-radius:10px; padding:9px; margin-bottom:8px;">
           <div style="font-size:0.76rem; color:#6ee7b7; font-weight:800;">🏋️ 放置育成枠：${slots.length} / ${maxSlots}枠（毎時 +${expPerHour} EXP）</div>
           <div style="font-size:0.66rem; color:#94a3b8; margin-top:2px;">控えの相棒を預けておくと時間経過で自動レベルアップします（ジムLv5ごとに枠増加）</div>
@@ -6208,20 +6310,14 @@
             </div>
           `;
         } else {
-          const availableIds = (appData.unlockedIds || []).filter(id => !slots.some(s => s.monsterId === id));
+          const availableIds = pickerMonsterIds((appData.unlockedIds || []).filter(id => !slots.some(s => s.monsterId === id)));
           const firstMon = availableIds.length > 0 ? MONSTER_DEX.find(x => x.id === availableIds[0]) : null;
           html += `
             <div class="edit-row-card">
               <div style="display:flex; align-items:center; gap:7px; margin-bottom:6px;">
                 <div class="gym-preview-art">${firstMon ? renderMonsterSvg(firstMon, 34, getBuddyLevel(firstMon.id)) : ""}</div>
                 <select class="select-gym-mon" style="flex:1; background:#111827; color:#fff; border:1px solid #475569; border-radius:6px; padding:6px; font-size:0.72rem;">
-                  ${availableIds.map(id => {
-                    const mo = MONSTER_DEX.find(x => x.id === id);
-                    const lvMo = getBuddyLevel(id);
-                    const stMo = getBuddyEvolutionStage(lvMo, id);
-                    const atMo = ATTR_DEFS[mo.attr] || ATTR_DEFS.fire;
-                    return `<option value="${id}">[${mo.rarity} / ${atMo.label} / Lv.${lvMo} / 第${stMo}形態] ${getMonsterDisplayName(id)}</option>`;
-                  }).join("")}
+                  ${availableIds.map(monsterOptionHtml).join("")}
                 </select>
               </div>
               <button type="button" class="add-gym-btn" style="width:100%; background:#f59e0b; color:#000; border:none; border-radius:6px; padding:6px 10px; font-size:0.74rem; font-weight:900; cursor:pointer;" ${availableIds.length === 0 ? "disabled" : ""}>🏋️ この相棒をジムに預ける</button>
@@ -6230,6 +6326,7 @@
         }
       }
       body.innerHTML = html;
+      bindMonsterPickerBar(body, renderFacilityModalBody);
 
       body.querySelectorAll(".select-gym-mon").forEach(sel => {
         sel.addEventListener("change", () => {
@@ -6407,6 +6504,7 @@
           <span class="attr-badge ${attrObj.cls}">${attrObj.label}</span>
           <span style="font-weight:900; color:#fff; font-size:0.95rem; margin-left:4px;">${getMonsterDisplayName(mId)}</span>
         </div>
+        <button type="button" id="btnToggleFavorite" style="background:rgba(251,191,36,0.2); border:1px solid #fbbf24; color:#fde047; border-radius:6px; padding:3px 8px; font-size:0.7rem; font-weight:bold; cursor:pointer;">${isFavoriteMonster(mId) ? "⭐ お気に入り中" : "☆ お気に入り"}</button>
         <button type="button" id="btnRenameBuddy" style="background:rgba(251,191,36,0.2); border:1px solid #fbbf24; color:#fde047; border-radius:6px; padding:3px 8px; font-size:0.7rem; font-weight:bold; cursor:pointer;">✏️ 名前変更</button>
       </div>
       <div style="display:flex; align-items:center; gap:10px; background:#090d16; border:1px solid #1e293b; border-radius:12px; padding:9px; margin-bottom:8px;">
@@ -6493,6 +6591,7 @@
       </button>
     `;
 
+    body.querySelector("#btnToggleFavorite").addEventListener("click", () => { toggleFavoriteMonster(mId); renderAll(); openBuddyDetailModal(mId); });
     body.querySelector("#btnRenameBuddy").addEventListener("click", () => {
       openRenameModal("buddy", mId, (appData.buddyNicknames && appData.buddyNicknames[mId]) || m.name);
     });
