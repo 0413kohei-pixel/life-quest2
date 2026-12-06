@@ -1722,7 +1722,7 @@
     </div>
   </div>
 
-  <!-- ==================== タブ4：図鑑・召喚（全100種・Lv.100・遠征・3難易度アリーナ） ==================== -->
+  <!-- ==================== タブ4：図鑑・召喚（全500種・Lv.100・遠征・3難易度アリーナ） ==================== -->
   <div class="tab-panel" id="panel-dex">
     <!-- ⚔️ 幻獣アリーナ（3段階難易度バトル） -->
     <div class="quick-log-card" style="border-color:rgba(239,68,68,0.55); background:linear-gradient(145deg,#1e1b4b,#111827);">
@@ -1751,7 +1751,7 @@
     </div>
 
     <div class="gacha-banner">
-      <div style="font-size:0.82rem; color:#e9d5ff; font-weight:bold;">✨ 召喚クリスタル 100個で1回召喚（全100種・色違い実装） ✨</div>
+      <div style="font-size:0.82rem; color:#e9d5ff; font-weight:bold;">✨ 召喚クリスタル 100個で1回召喚（全500種・SSR1.5%・色違い1/128） ✨</div>
       <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">排出率：N 55% / R 30% / SR 12% / SSR 3%（低確率で✨色違い個体が出現！）</div>
       <div style="font-size:1.25rem; font-weight:900; color:#fbbf24; margin:4px 0;">所持クリスタル：<span id="gachaCrystalCount">200</span> 個</div>
       <div class="gacha-btn-row">
@@ -1761,11 +1761,11 @@
     </div>
 
     <div class="card-title-row">
-      <div class="card-title">📖 幻獣図鑑 (<span id="dexCountText">1 / 100</span>)</div>
+      <div class="card-title">📖 幻獣図鑑 (<span id="dexCountText">1 / 500</span>)</div>
       <span style="font-size:0.7rem; color:#6ee7b7;">カードタップで詳細・装備・アメ育成・名前変更</span>
     </div>
     <div class="dex-filter-bar" id="dexFilterBar">
-      <button type="button" class="dex-filter-btn active" data-filter="ALL">すべて(100)</button>
+      <button type="button" class="dex-filter-btn active" data-filter="ALL">すべて(500)</button>
       <button type="button" class="dex-filter-btn" data-filter="UNLOCKED">所持のみ</button>
       <button type="button" class="dex-filter-btn" data-filter="SHINY">✨色違い</button>
       <button type="button" class="dex-filter-btn" data-filter="SSR">SSR</button>
@@ -2421,7 +2421,11 @@
     makeTrophy("tr_dex25","📖 幻獣研究者","幻獣図鑑25種発見",350,"幻獣","銅",d=>[(d.unlockedIds||[]).length,25]),
     makeTrophy("tr_dex50","🔮 幻獣博士","幻獣図鑑50種発見",700,"幻獣","銀",d=>[(d.unlockedIds||[]).length,50]),
     makeTrophy("tr_dex75","🌌 幻獣賢者","幻獣図鑑75種発見",1200,"幻獣","金",d=>[(d.unlockedIds||[]).length,75]),
-    makeTrophy("tr_dex100","👑 図鑑コンプリート","幻獣図鑑100種発見",3000,"幻獣","プラチナ",d=>[(d.unlockedIds||[]).length,100]),
+    makeTrophy("tr_dex100","👑 図鑑100種","幻獣図鑑100種発見",3000,"幻獣","プラチナ",d=>[(d.unlockedIds||[]).length,100]),
+    makeTrophy("tr_dex200","📚 図鑑200種","幻獣図鑑200種発見",4000,"幻獣","プラチナ",d=>[(d.unlockedIds||[]).length,200]),
+    makeTrophy("tr_dex300","🌌 図鑑300種","幻獣図鑑300種発見",6000,"幻獣","プラチナ",d=>[(d.unlockedIds||[]).length,300]),
+    makeTrophy("tr_dex400","🔱 図鑑400種","幻獣図鑑400種発見",9000,"幻獣","プラチナ",d=>[(d.unlockedIds||[]).length,400]),
+    makeTrophy("tr_dex500","👑 図鑑コンプリート","幻獣図鑑500種発見",20000,"幻獣","プラチナ",d=>[(d.unlockedIds||[]).length,500]),
     makeTrophy("tr_buddy25","🤝 相棒との絆","いずれかの幻獣Lv.25到達",300,"幻獣","銅",d=>[trophyBuddyMaxLevel(d),25]),
     makeTrophy("tr_buddy50","💪 頼れる相棒","いずれかの幻獣Lv.50到達",700,"幻獣","銀",d=>[trophyBuddyMaxLevel(d),50]),
     makeTrophy("tr_buddy75","🔥 覚醒する相棒","いずれかの幻獣Lv.75到達",1200,"幻獣","金",d=>[trophyBuddyMaxLevel(d),75]),
@@ -2886,7 +2890,12 @@
   const EXPEDITION_AREAS = [
     { id: "forest", name: "🌲 精霊の森", durationSec: 7200, bonusAttr: "grass", stones: ["grass"], rewardDesc: "🪵木材 / 🍬アメS / 🌿リーフのいし" },
     { id: "volcano", name: "🌋 灼熱の火山", durationSec: 14400, bonusAttr: "water", stones: ["fire", "water"], rewardDesc: "🪨鉄鉱石 / ⏳時短券 / 🔥ほのお・💧みずのいし" },
-    { id: "ruins", name: "🌌 星屑の古代遺跡", durationSec: 28800, bonusAttr: "light", stones: ["light", "dark"], rewardDesc: "💎ダイヤ / 🍬アメL / ✨ひかり・🌑やみのいし" }
+    { id: "ruins", name: "🌌 星屑の古代遺跡", durationSec: 28800, bonusAttr: "light", stones: ["light", "dark"], rewardDesc: "💎ダイヤ / 🍬アメL / ✨ひかり・🌑やみのいし" },
+    { id: "grassland", name: "🌿 翠緑の大草原", durationSec: 7200, bonusAttr: "grass", stones: ["grass"], encounterAttr: "grass", rewardDesc: "🌿草属性N/R幻獣と遭遇 / 🪵木材" },
+    { id: "abyss_sea", name: "🌊 深海の神殿", durationSec: 7200, bonusAttr: "water", stones: ["water"], encounterAttr: "water", rewardDesc: "💧水属性N/R幻獣と遭遇 / 🪨鉄鉱石" },
+    { id: "ember_cave", name: "🔥 熾火の洞窟", durationSec: 7200, bonusAttr: "fire", stones: ["fire"], encounterAttr: "fire", rewardDesc: "🔥火属性N/R幻獣と遭遇 / 🪨鉄鉱石" },
+    { id: "dark_forest", name: "🌑 冥闇の森", durationSec: 7200, bonusAttr: "dark", stones: ["dark"], encounterAttr: "dark", rewardDesc: "🌑闇属性N/R幻獣と遭遇 / 🪵木材" },
+    { id: "sky_temple", name: "✨ 天空の神殿", durationSec: 7200, bonusAttr: "light", stones: ["light"], encounterAttr: "light", rewardDesc: "✨光属性N/R幻獣と遭遇 / 💎ダイヤ" }
   ];
 
   const EVO_STONE_LABELS = {
@@ -3024,6 +3033,38 @@
     });
   }
 
+
+  // ===== モンスター500体化（新規400種 ID101-500） =====
+  const NEW_MONSTER_DATA = [[101,"創世樹ドライアド","grass","SSR","ドライアド"],[102,"ガイアドライアド","grass","N","ドライアド"],[103,"海皇ドライアド","water","SR","ドライアド"],[104,"フロストドライアド","water","N","ドライアド"],[105,"クリムゾンドライアド","fire","R","ドライアド"],[106,"エンバードライアド","fire","N","ドライアド"],[107,"創闇ドライアド","dark","SSR","ドライアド"],[108,"ダスクドライアド","dark","N","ドライアド"],[109,"シャインドライアド","light","N","ドライアド"],[110,"オーロラドライアド","light","R","ドライアド"],[111,"世界樹ケルベロス","grass","SR","ケルベロス"],[112,"ガイアケルベロス","grass","N","ケルベロス"],[113,"ディープケルベロス","water","R","ケルベロス"],[114,"フロストケルベロス","water","N","ケルベロス"],[115,"クリムゾンケルベロス","fire","R","ケルベロス"],[116,"エンバーケルベロス","fire","N","ケルベロス"],[117,"創闇ケルベロス","dark","SSR","ケルベロス"],[118,"ダスクケルベロス","dark","N","ケルベロス"],[119,"セラフィムケルベロス","light","SR","ケルベロス"],[120,"グリマーケルベロス","light","N","ケルベロス"],[121,"リーフペガサス","grass","N","ペガサス"],[122,"モスペガサス","grass","R","ペガサス"],[123,"アクアペガサス","water","N","ペガサス"],[124,"タイドペガサス","water","R","ペガサス"],[125,"クリムゾンペガサス","fire","R","ペガサス"],[126,"エンバーペガサス","fire","N","ペガサス"],[127,"シャドウペガサス","dark","N","ペガサス"],[128,"暗黒王ペガサス","dark","SR","ペガサス"],[129,"セラフィムペガサス","light","SR","ペガサス"],[130,"グリマーペガサス","light","N","ペガサス"],[131,"エルダークラーケン","grass","R","クラーケン"],[132,"モスクラーケン","grass","R","クラーケン"],[133,"海皇クラーケン","water","SR","クラーケン"],[134,"フロストクラーケン","water","N","クラーケン"],[135,"フレイムクラーケン","fire","N","クラーケン"],[136,"スカーレットクラーケン","fire","R","クラーケン"],[137,"アビスクラーケン","dark","R","クラーケン"],[138,"ダスククラーケン","dark","N","クラーケン"],[139,"ルーメンクラーケン","light","R","クラーケン"],[140,"グリマークラーケン","light","N","クラーケン"],[141,"エルダーフェニックス","grass","R","フェニックス"],[142,"モスフェニックス","grass","R","フェニックス"],[143,"海皇フェニックス","water","SR","フェニックス"],[144,"フロストフェニックス","water","N","フェニックス"],[145,"創炎フェニックス","fire","SSR","フェニックス"],[146,"エンバーフェニックス","fire","N","フェニックス"],[147,"アビスフェニックス","dark","R","フェニックス"],[148,"ダスクフェニックス","dark","N","フェニックス"],[149,"ルーメンフェニックス","light","R","フェニックス"],[150,"グリマーフェニックス","light","N","フェニックス"],[151,"創世樹スフィンクス","grass","SSR","スフィンクス"],[152,"ガイアスフィンクス","grass","N","スフィンクス"],[153,"アクアスフィンクス","water","N","スフィンクス"],[154,"蒼皇スフィンクス","water","SR","スフィンクス"],[155,"クリムゾンスフィンクス","fire","R","スフィンクス"],[156,"エンバースフィンクス","fire","N","スフィンクス"],[157,"アビススフィンクス","dark","R","スフィンクス"],[158,"ダスクスフィンクス","dark","N","スフィンクス"],[159,"シャインスフィンクス","light","N","スフィンクス"],[160,"グリマースフィンクス","light","N","スフィンクス"],[161,"リーフミノタウロス","grass","N","ミノタウロス"],[162,"モスミノタウロス","grass","R","ミノタウロス"],[163,"アクアミノタウロス","water","N","ミノタウロス"],[164,"蒼皇ミノタウロス","water","SR","ミノタウロス"],[165,"フレイムミノタウロス","fire","N","ミノタウロス"],[166,"スカーレットミノタウロス","fire","R","ミノタウロス"],[167,"シャドウミノタウロス","dark","N","ミノタウロス"],[168,"ヴォイドミノタウロス","dark","R","ミノタウロス"],[169,"シャインミノタウロス","light","N","ミノタウロス"],[170,"グリマーミノタウロス","light","N","ミノタウロス"],[171,"エルダーユニコーン","grass","R","ユニコーン"],[172,"モスユニコーン","grass","R","ユニコーン"],[173,"創海ユニコーン","water","SSR","ユニコーン"],[174,"フロストユニコーン","water","N","ユニコーン"],[175,"フレイムユニコーン","fire","N","ユニコーン"],[176,"スカーレットユニコーン","fire","R","ユニコーン"],[177,"シャドウユニコーン","dark","N","ユニコーン"],[178,"ダスクユニコーン","dark","N","ユニコーン"],[179,"セラフィムユニコーン","light","SR","ユニコーン"],[180,"グリマーユニコーン","light","N","ユニコーン"],[181,"リーフバジリスク","grass","N","バジリスク"],[182,"原初樹バジリスク","grass","SSR","バジリスク"],[183,"アクアバジリスク","water","N","バジリスク"],[184,"原初海バジリスク","water","SSR","バジリスク"],[185,"フレイムバジリスク","fire","N","バジリスク"],[186,"炎獄バジリスク","fire","SR","バジリスク"],[187,"シャドウバジリスク","dark","N","バジリスク"],[188,"原初闇バジリスク","dark","SSR","バジリスク"],[189,"シャインバジリスク","light","N","バジリスク"],[190,"グリマーバジリスク","light","N","バジリスク"],[191,"リーフキマイラ","grass","N","キマイラ"],[192,"翠玉キマイラ","grass","SR","キマイラ"],[193,"アクアキマイラ","water","N","キマイラ"],[194,"タイドキマイラ","water","R","キマイラ"],[195,"フレイムキマイラ","fire","N","キマイラ"],[196,"スカーレットキマイラ","fire","R","キマイラ"],[197,"シャドウキマイラ","dark","N","キマイラ"],[198,"ヴォイドキマイラ","dark","R","キマイラ"],[199,"シャインキマイラ","light","N","キマイラ"],[200,"グリマーキマイラ","light","N","キマイラ"],[201,"世界樹グリフォン","grass","SR","グリフォン"],[202,"ガイアグリフォン","grass","N","グリフォン"],[203,"アクアグリフォン","water","N","グリフォン"],[204,"タイドグリフォン","water","R","グリフォン"],[205,"クリムゾングリフォン","fire","R","グリフォン"],[206,"エンバーグリフォン","fire","N","グリフォン"],[207,"創闇グリフォン","dark","SSR","グリフォン"],[208,"ダスクグリフォン","dark","N","グリフォン"],[209,"ルーメングリフォン","light","R","グリフォン"],[210,"グリマーグリフォン","light","N","グリフォン"],[211,"創世樹ヒュドラ","grass","SSR","ヒュドラ"],[212,"ガイアヒュドラ","grass","N","ヒュドラ"],[213,"アクアヒュドラ","water","N","ヒュドラ"],[214,"蒼皇ヒュドラ","water","SR","ヒュドラ"],[215,"フレイムヒュドラ","fire","N","ヒュドラ"],[216,"原初炎ヒュドラ","fire","SSR","ヒュドラ"],[217,"シャドウヒュドラ","dark","N","ヒュドラ"],[218,"ダスクヒュドラ","dark","N","ヒュドラ"],[219,"シャインヒュドラ","light","N","ヒュドラ"],[220,"グリマーヒュドラ","light","N","ヒュドラ"],[221,"世界樹サラマンダー","grass","SR","サラマンダー"],[222,"ガイアサラマンダー","grass","N","サラマンダー"],[223,"創海サラマンダー","water","SSR","サラマンダー"],[224,"フロストサラマンダー","water","N","サラマンダー"],[225,"フレイムサラマンダー","fire","N","サラマンダー"],[226,"原初炎サラマンダー","fire","SSR","サラマンダー"],[227,"シャドウサラマンダー","dark","N","サラマンダー"],[228,"ダスクサラマンダー","dark","N","サラマンダー"],[229,"セラフィムサラマンダー","light","SR","サラマンダー"],[230,"グリマーサラマンダー","light","N","サラマンダー"],[231,"世界樹ウンディーネ","grass","SR","ウンディーネ"],[232,"ガイアウンディーネ","grass","N","ウンディーネ"],[233,"アクアウンディーネ","water","N","ウンディーネ"],[234,"原初海ウンディーネ","water","SSR","ウンディーネ"],[235,"フレイムウンディーネ","fire","N","ウンディーネ"],[236,"原初炎ウンディーネ","fire","SSR","ウンディーネ"],[237,"シャドウウンディーネ","dark","N","ウンディーネ"],[238,"ヴォイドウンディーネ","dark","R","ウンディーネ"],[239,"ルーメンウンディーネ","light","R","ウンディーネ"],[240,"グリマーウンディーネ","light","N","ウンディーネ"],[241,"リーフシルフ","grass","N","シルフ"],[242,"モスシルフ","grass","R","シルフ"],[243,"創海シルフ","water","SSR","シルフ"],[244,"フロストシルフ","water","N","シルフ"],[245,"フレイムシルフ","fire","N","シルフ"],[246,"スカーレットシルフ","fire","R","シルフ"],[247,"シャドウシルフ","dark","N","シルフ"],[248,"原初闇シルフ","dark","SSR","シルフ"],[249,"シャインシルフ","light","N","シルフ"],[250,"熾天使シルフ","light","SR","シルフ"],[251,"世界樹ノーム","grass","SR","ノーム"],[252,"ガイアノーム","grass","N","ノーム"],[253,"海皇ノーム","water","SR","ノーム"],[254,"フロストノーム","water","N","ノーム"],[255,"フレイムノーム","fire","N","ノーム"],[256,"スカーレットノーム","fire","R","ノーム"],[257,"アビスノーム","dark","R","ノーム"],[258,"ダスクノーム","dark","N","ノーム"],[259,"シャインノーム","light","N","ノーム"],[260,"熾天使ノーム","light","SR","ノーム"],[261,"エルダーヴァンパイア","grass","R","ヴァンパイア"],[262,"モスヴァンパイア","grass","R","ヴァンパイア"],[263,"アクアヴァンパイア","water","N","ヴァンパイア"],[264,"原初海ヴァンパイア","water","SSR","ヴァンパイア"],[265,"クリムゾンヴァンパイア","fire","R","ヴァンパイア"],[266,"エンバーヴァンパイア","fire","N","ヴァンパイア"],[267,"シャドウヴァンパイア","dark","N","ヴァンパイア"],[268,"暗黒王ヴァンパイア","dark","SR","ヴァンパイア"],[269,"シャインヴァンパイア","light","N","ヴァンパイア"],[270,"オーロラヴァンパイア","light","R","ヴァンパイア"],[271,"世界樹ワーウルフ","grass","SR","ワーウルフ"],[272,"ガイアワーウルフ","grass","N","ワーウルフ"],[273,"創海ワーウルフ","water","SSR","ワーウルフ"],[274,"フロストワーウルフ","water","N","ワーウルフ"],[275,"創炎ワーウルフ","fire","SSR","ワーウルフ"],[276,"エンバーワーウルフ","fire","N","ワーウルフ"],[277,"シャドウワーウルフ","dark","N","ワーウルフ"],[278,"ダスクワーウルフ","dark","N","ワーウルフ"],[279,"ルーメンワーウルフ","light","R","ワーウルフ"],[280,"グリマーワーウルフ","light","N","ワーウルフ"],[281,"リーフスケルトン","grass","N","スケルトン"],[282,"原初樹スケルトン","grass","SSR","スケルトン"],[283,"アクアスケルトン","water","N","スケルトン"],[284,"蒼皇スケルトン","water","SR","スケルトン"],[285,"創炎スケルトン","fire","SSR","スケルトン"],[286,"エンバースケルトン","fire","N","スケルトン"],[287,"シャドウスケルトン","dark","N","スケルトン"],[288,"ダスクスケルトン","dark","N","スケルトン"],[289,"セラフィムスケルトン","light","SR","スケルトン"],[290,"グリマースケルトン","light","N","スケルトン"],[291,"エルダーゾンビドラゴン","grass","R","ゾンビドラゴン"],[292,"モスゾンビドラゴン","grass","R","ゾンビドラゴン"],[293,"アクアゾンビドラゴン","water","N","ゾンビドラゴン"],[294,"蒼皇ゾンビドラゴン","water","SR","ゾンビドラゴン"],[295,"フレイムゾンビドラゴン","fire","N","ゾンビドラゴン"],[296,"スカーレットゾンビドラゴン","fire","R","ゾンビドラゴン"],[297,"アビスゾンビドラゴン","dark","R","ゾンビドラゴン"],[298,"ダスクゾンビドラゴン","dark","N","ゾンビドラゴン"],[299,"セラフィムゾンビドラゴン","light","SR","ゾンビドラゴン"],[300,"グリマーゾンビドラゴン","light","N","ゾンビドラゴン"],[301,"エルダーマーメイド","grass","R","マーメイド"],[302,"ガイアマーメイド","grass","N","マーメイド"],[303,"創海マーメイド","water","SSR","マーメイド"],[304,"フロストマーメイド","water","N","マーメイド"],[305,"フレイムマーメイド","fire","N","マーメイド"],[306,"スカーレットマーメイド","fire","R","マーメイド"],[307,"アビスマーメイド","dark","R","マーメイド"],[308,"ダスクマーメイド","dark","N","マーメイド"],[309,"シャインマーメイド","light","N","マーメイド"],[310,"オーロラマーメイド","light","R","マーメイド"],[311,"世界樹トリトン","grass","SR","トリトン"],[312,"ガイアトリトン","grass","N","トリトン"],[313,"アクアトリトン","water","N","トリトン"],[314,"蒼皇トリトン","water","SR","トリトン"],[315,"フレイムトリトン","fire","N","トリトン"],[316,"スカーレットトリトン","fire","R","トリトン"],[317,"シャドウトリトン","dark","N","トリトン"],[318,"原初闇トリトン","dark","SSR","トリトン"],[319,"シャイントリトン","light","N","トリトン"],[320,"グリマートリトン","light","N","トリトン"],[321,"リーフキツネビ","grass","N","キツネビ"],[322,"原初樹キツネビ","grass","SSR","キツネビ"],[323,"アクアキツネビ","water","N","キツネビ"],[324,"タイドキツネビ","water","R","キツネビ"],[325,"創炎キツネビ","fire","SSR","キツネビ"],[326,"エンバーキツネビ","fire","N","キツネビ"],[327,"シャドウキツネビ","dark","N","キツネビ"],[328,"原初闇キツネビ","dark","SSR","キツネビ"],[329,"セラフィムキツネビ","light","SR","キツネビ"],[330,"グリマーキツネビ","light","N","キツネビ"],[331,"リーフタヌキ","grass","N","タヌキ"],[332,"原初樹タヌキ","grass","SSR","タヌキ"],[333,"アクアタヌキ","water","N","タヌキ"],[334,"タイドタヌキ","water","R","タヌキ"],[335,"クリムゾンタヌキ","fire","R","タヌキ"],[336,"エンバータヌキ","fire","N","タヌキ"],[337,"アビスタヌキ","dark","R","タヌキ"],[338,"ダスクタヌキ","dark","N","タヌキ"],[339,"シャインタヌキ","light","N","タヌキ"],[340,"グリマータヌキ","light","N","タヌキ"],[341,"世界樹カッパ","grass","SR","カッパ"],[342,"ガイアカッパ","grass","N","カッパ"],[343,"海皇カッパ","water","SR","カッパ"],[344,"フロストカッパ","water","N","カッパ"],[345,"創炎カッパ","fire","SSR","カッパ"],[346,"エンバーカッパ","fire","N","カッパ"],[347,"シャドウカッパ","dark","N","カッパ"],[348,"ヴォイドカッパ","dark","R","カッパ"],[349,"ルーメンカッパ","light","R","カッパ"],[350,"グリマーカッパ","light","N","カッパ"],[351,"リーフテング","grass","N","テング"],[352,"翠玉テング","grass","SR","テング"],[353,"アクアテング","water","N","テング"],[354,"タイドテング","water","R","テング"],[355,"煉獄テング","fire","SR","テング"],[356,"エンバーテング","fire","N","テング"],[357,"シャドウテング","dark","N","テング"],[358,"ヴォイドテング","dark","R","テング"],[359,"シャインテング","light","N","テング"],[360,"グリマーテング","light","N","テング"],[361,"リーフオニ","grass","N","オニ"],[362,"原初樹オニ","grass","SSR","オニ"],[363,"ディープオニ","water","R","オニ"],[364,"フロストオニ","water","N","オニ"],[365,"フレイムオニ","fire","N","オニ"],[366,"炎獄オニ","fire","SR","オニ"],[367,"シャドウオニ","dark","N","オニ"],[368,"ヴォイドオニ","dark","R","オニ"],[369,"シャインオニ","light","N","オニ"],[370,"オーロラオニ","light","R","オニ"],[371,"リーフリュウジン","grass","N","リュウジン"],[372,"翠玉リュウジン","grass","SR","リュウジン"],[373,"ディープリュウジン","water","R","リュウジン"],[374,"フロストリュウジン","water","N","リュウジン"],[375,"フレイムリュウジン","fire","N","リュウジン"],[376,"原初炎リュウジン","fire","SSR","リュウジン"],[377,"シャドウリュウジン","dark","N","リュウジン"],[378,"暗黒王リュウジン","dark","SR","リュウジン"],[379,"ルーメンリュウジン","light","R","リュウジン"],[380,"グリマーリュウジン","light","N","リュウジン"],[381,"エルダーホウオウ","grass","R","ホウオウ"],[382,"モスホウオウ","grass","R","ホウオウ"],[383,"海皇ホウオウ","water","SR","ホウオウ"],[384,"フロストホウオウ","water","N","ホウオウ"],[385,"煉獄ホウオウ","fire","SR","ホウオウ"],[386,"エンバーホウオウ","fire","N","ホウオウ"],[387,"シャドウホウオウ","dark","N","ホウオウ"],[388,"原初闇ホウオウ","dark","SSR","ホウオウ"],[389,"ルーメンホウオウ","light","R","ホウオウ"],[390,"グリマーホウオウ","light","N","ホウオウ"],[391,"リーフキリン","grass","N","キリン"],[392,"モスキリン","grass","R","キリン"],[393,"ディープキリン","water","R","キリン"],[394,"フロストキリン","water","N","キリン"],[395,"フレイムキリン","fire","N","キリン"],[396,"スカーレットキリン","fire","R","キリン"],[397,"シャドウキリン","dark","N","キリン"],[398,"ヴォイドキリン","dark","R","キリン"],[399,"シャインキリン","light","N","キリン"],[400,"グリマーキリン","light","N","キリン"],[401,"世界樹ビャッコ","grass","SR","ビャッコ"],[402,"ガイアビャッコ","grass","N","ビャッコ"],[403,"アクアビャッコ","water","N","ビャッコ"],[404,"タイドビャッコ","water","R","ビャッコ"],[405,"フレイムビャッコ","fire","N","ビャッコ"],[406,"スカーレットビャッコ","fire","R","ビャッコ"],[407,"シャドウビャッコ","dark","N","ビャッコ"],[408,"暗黒王ビャッコ","dark","SR","ビャッコ"],[409,"シャインビャッコ","light","N","ビャッコ"],[410,"熾天使ビャッコ","light","SR","ビャッコ"],[411,"世界樹スザク","grass","SR","スザク"],[412,"ガイアスザク","grass","N","スザク"],[413,"ディープスザク","water","R","スザク"],[414,"フロストスザク","water","N","スザク"],[415,"クリムゾンスザク","fire","R","スザク"],[416,"エンバースザク","fire","N","スザク"],[417,"シャドウスザク","dark","N","スザク"],[418,"ダスクスザク","dark","N","スザク"],[419,"セラフィムスザク","light","SR","スザク"],[420,"グリマースザク","light","N","スザク"],[421,"エルダーセイリュウ","grass","R","セイリュウ"],[422,"モスセイリュウ","grass","R","セイリュウ"],[423,"創海セイリュウ","water","SSR","セイリュウ"],[424,"フロストセイリュウ","water","N","セイリュウ"],[425,"フレイムセイリュウ","fire","N","セイリュウ"],[426,"スカーレットセイリュウ","fire","R","セイリュウ"],[427,"シャドウセイリュウ","dark","N","セイリュウ"],[428,"暗黒王セイリュウ","dark","SR","セイリュウ"],[429,"セラフィムセイリュウ","light","SR","セイリュウ"],[430,"グリマーセイリュウ","light","N","セイリュウ"],[431,"エルダークジャク","grass","R","クジャク"],[432,"モスクジャク","grass","R","クジャク"],[433,"創海クジャク","water","SSR","クジャク"],[434,"フロストクジャク","water","N","クジャク"],[435,"フレイムクジャク","fire","N","クジャク"],[436,"スカーレットクジャク","fire","R","クジャク"],[437,"シャドウクジャク","dark","N","クジャク"],[438,"ダスククジャク","dark","N","クジャク"],[439,"シャインクジャク","light","N","クジャク"],[440,"熾天使クジャク","light","SR","クジャク"],[441,"創世樹スライムキング","grass","SSR","スライムキング"],[442,"ガイアスライムキング","grass","N","スライムキング"],[443,"アクアスライムキング","water","N","スライムキング"],[444,"蒼皇スライムキング","water","SR","スライムキング"],[445,"クリムゾンスライムキング","fire","R","スライムキング"],[446,"エンバースライムキング","fire","N","スライムキング"],[447,"シャドウスライムキング","dark","N","スライムキング"],[448,"ヴォイドスライムキング","dark","R","スライムキング"],[449,"シャインスライムキング","light","N","スライムキング"],[450,"グリマースライムキング","light","N","スライムキング"],[451,"リーフミミック","grass","N","ミミック"],[452,"原初樹ミミック","grass","SSR","ミミック"],[453,"ディープミミック","water","R","ミミック"],[454,"フロストミミック","water","N","ミミック"],[455,"クリムゾンミミック","fire","R","ミミック"],[456,"エンバーミミック","fire","N","ミミック"],[457,"創闇ミミック","dark","SSR","ミミック"],[458,"ダスクミミック","dark","N","ミミック"],[459,"シャインミミック","light","N","ミミック"],[460,"熾天使ミミック","light","SR","ミミック"],[461,"エルダーガーゴイル","grass","R","ガーゴイル"],[462,"モスガーゴイル","grass","R","ガーゴイル"],[463,"アクアガーゴイル","water","N","ガーゴイル"],[464,"タイドガーゴイル","water","R","ガーゴイル"],[465,"フレイムガーゴイル","fire","N","ガーゴイル"],[466,"スカーレットガーゴイル","fire","R","ガーゴイル"],[467,"シャドウガーゴイル","dark","N","ガーゴイル"],[468,"ダスクガーゴイル","dark","N","ガーゴイル"],[469,"セラフィムガーゴイル","light","SR","ガーゴイル"],[470,"グリマーガーゴイル","light","N","ガーゴイル"],[471,"リーフデュラハン","grass","N","デュラハン"],[472,"翠玉デュラハン","grass","SR","デュラハン"],[473,"海皇デュラハン","water","SR","デュラハン"],[474,"フロストデュラハン","water","N","デュラハン"],[475,"創炎デュラハン","fire","SSR","デュラハン"],[476,"エンバーデュラハン","fire","N","デュラハン"],[477,"シャドウデュラハン","dark","N","デュラハン"],[478,"原初闇デュラハン","dark","SSR","デュラハン"],[479,"シャインデュラハン","light","N","デュラハン"],[480,"オーロラデュラハン","light","R","デュラハン"],[481,"エルダーヴァルキリー","grass","R","ヴァルキリー"],[482,"モスヴァルキリー","grass","R","ヴァルキリー"],[483,"ディープヴァルキリー","water","R","ヴァルキリー"],[484,"フロストヴァルキリー","water","N","ヴァルキリー"],[485,"クリムゾンヴァルキリー","fire","R","ヴァルキリー"],[486,"エンバーヴァルキリー","fire","N","ヴァルキリー"],[487,"シャドウヴァルキリー","dark","N","ヴァルキリー"],[488,"ダスクヴァルキリー","dark","N","ヴァルキリー"],[489,"ルーメンヴァルキリー","light","R","ヴァルキリー"],[490,"グリマーヴァルキリー","light","N","ヴァルキリー"],[491,"世界樹ヨルムンガンド","grass","SR","ヨルムンガンド"],[492,"ガイアヨルムンガンド","grass","N","ヨルムンガンド"],[493,"アクアヨルムンガンド","water","N","ヨルムンガンド"],[494,"蒼皇ヨルムンガンド","water","SR","ヨルムンガンド"],[495,"煉獄ヨルムンガンド","fire","SR","ヨルムンガンド"],[496,"エンバーヨルムンガンド","fire","N","ヨルムンガンド"],[497,"シャドウヨルムンガンド","dark","N","ヨルムンガンド"],[498,"ダスクヨルムンガンド","dark","N","ヨルムンガンド"],[499,"シャインヨルムンガンド","light","N","ヨルムンガンド"],[500,"オーロラヨルムンガンド","light","R","ヨルムンガンド"]];
+  const ATTR_COLORS = { grass:["#16a34a","#86efac","#4ade80"], water:["#2563eb","#93c5fd","#38bdf8"], fire:["#dc2626","#fca5a5","#f87171"], dark:["#581c87","#e9d5ff","#c084fc"], light:["#ca8a04","#fef08a","#fde047"] };
+  const PERK_ROTATION = [["exp","獲得EXP",[5,10]],["wood","木材ドロップ",[1,2]],["crystal","召喚石ボーナス",[5,12]],["time","自由時間",[1,2]],["iron","鉄鉱石ドロップ",[1,2]],["money","お小遣い",[50,100]]];
+  NEW_MONSTER_DATA.forEach((row, idx) => {
+    const [id, name, attr, rarity, archJa] = row;
+    const arch = MONSTER_ARCHETYPES[idx % MONSTER_ARCHETYPES.length];
+    const rareMult = rarity === "SSR" ? 1.45 : (rarity === "SR" ? 1.25 : (rarity === "R" ? 1.1 : 1.0));
+    let evoType = "standard", evoLv2 = 18, evoLv3 = 38;
+    if (id % 5 === 0) { evoType = "stone"; evoLv2 = 16; evoLv3 = 999; }
+    else if (rarity === "SSR") { evoType = "late"; evoLv2 = 30; evoLv3 = 65; }
+    else if (rarity === "SR") { evoType = "late"; evoLv2 = 25; evoLv3 = 55; }
+    else if (rarity === "N") { evoType = "early"; evoLv2 = 12; evoLv3 = 24; }
+    const cols = ATTR_COLORS[attr];
+    const perk = PERK_ROTATION[idx % PERK_ROTATION.length];
+    // 技は原型テンプレートを属性変換（属性一致・命中率はgetSkillAccuracyで付与）
+    const learnset = adaptLearnsetToAttr(arch.learnset, attr).map(sk => ({ ...sk, name: sk.name, desc: sk.desc }));
+    MONSTER_DEX.push({
+      id, num: String(id), name, attr, art: arch.art, archJa,
+      c1: cols[0], c2: cols[1], glow: cols[2], s1: cols[0], s2: cols[1],
+      rarity, evoType, evoLv2, evoLv3, learnset,
+      perkType: perk[0], perkLabel: perk[1], perkVal: perk[2],
+      baseHp: Math.round((110 + (id % 10) * 12) * rareMult),
+      baseAtk: Math.round((28 + ((id + 3) % 10) * 4) * rareMult),
+      baseDef: Math.round((24 + ((id + 5) % 10) * 4) * rareMult),
+      baseSpAtk: Math.round((28 + ((id + 2) % 10) * 4) * rareMult),
+      baseSpDef: Math.round((24 + ((id + 6) % 10) * 4) * rareMult),
+      baseSpd: Math.round((20 + ((id + 7) % 10) * 3) * rareMult)
+    });
+  });
+
   function getMonsterDisplayName(id) {
     const m = MONSTER_DEX.find(x => x.id === id) || MONSTER_DEX[0];
     const nick = appData.buddyNicknames && appData.buddyNicknames[id];
@@ -3155,6 +3196,45 @@
     const st = Math.max(1, Math.min(3, stage || 1));
     return `redesign/monsters/${String(m.id).padStart(3, "0")}-stage${st}.png`;
   }
+  // 新規400種画像は遅延読み込みチャンク（50種ごと）から取得
+  const MONSTER_CHUNK_LOADED = {};
+  function monsterChunkIndex(id) { return Math.floor((id - 101) / 50) + 1; }
+  function ensureMonsterChunk(id) {
+    if (id <= 100) return Promise.resolve();
+    const ci = monsterChunkIndex(id);
+    if (MONSTER_CHUNK_LOADED[ci]) return MONSTER_CHUNK_LOADED[ci];
+    MONSTER_CHUNK_LOADED[ci] = new Promise(resolve => {
+      const sc = document.createElement("script");
+      sc.src = `monster-assets-${String(ci).padStart(2, "0")}.js`;
+      sc.onload = () => { refreshMonsterImages(); resolve(); };
+      sc.onerror = () => resolve();
+      document.head.appendChild(sc);
+    });
+    return MONSTER_CHUNK_LOADED[ci];
+  }
+  function monsterImgSrc(m, stage = 1) {
+    if (m.id <= 100) return assetUrl(monsterAssetPath(m, stage));
+    const store = globalThis.LQ_MONSTER500 || {};
+    const key = `${m.id}-stage${Math.max(1, Math.min(3, stage || 1))}`;
+    if (store[key]) return store[key];
+    ensureMonsterChunk(m.id);
+    return "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+  }
+  function refreshMonsterImages() {
+    document.querySelectorAll("img[data-monster-id]").forEach(img => {
+      const id = Number(img.dataset.monsterId);
+      if (id <= 100) return;
+      const store = globalThis.LQ_MONSTER500 || {};
+      const key = `${id}-stage${img.dataset.monsterStage || 1}`;
+      if (store[key] && img.src !== store[key]) img.src = store[key];
+    });
+  }
+  const SHINY_HUE = { grass: 150, water: 140, fire: 160, dark: 130, light: 170 };
+  function shinyFilter(m) {
+    // 既存100種は従来の色違いフィルタ、新規は属性別色相（生成済み色違い画像と同仕様）
+    const hue = m.id <= 100 ? 55 : (SHINY_HUE[m.attr] || 150);
+    return `hue-rotate(${hue}deg) saturate(1.3) brightness(1.06) `;
+  }
 
   function heroAssetPath(coord) {
     let outfit = (coord && coord.outfit) || "adventurer";
@@ -3177,7 +3257,7 @@
     const shiny = isShiny
       ? `<span style="position:absolute; left:4%; top:0; color:#fef08a; font-size:${Math.max(10, size * 0.24)}px; text-shadow:0 0 6px #38bdf8; pointer-events:none;">✦</span><span style="position:absolute; right:4%; bottom:2%; color:#f9a8d4; font-size:${Math.max(9, size * 0.2)}px; text-shadow:0 0 6px #ec4899; pointer-events:none;">✦</span>`
       : "";
-    return `<span style="position:relative; display:inline-block; width:${size}px; height:${size}px; vertical-align:middle;"><img src="${assetUrl(monsterAssetPath(m, stage))}" alt="${m.name}" draggable="false" style="width:100%; height:100%; object-fit:contain; display:block; filter:${isShiny ? "hue-rotate(55deg) saturate(1.35) brightness(1.08) " : ""}drop-shadow(0 3px 3px rgba(0,0,0,0.35));">${overlay}${shiny}</span>`;
+    return `<span style="position:relative; display:inline-block; width:${size}px; height:${size}px; vertical-align:middle;"><img data-monster-id="${m.id}" data-monster-stage="${stage}" loading="lazy" decoding="async" src="${monsterImgSrc(m, stage)}" alt="${m.name}" draggable="false" style="width:100%; height:100%; object-fit:contain; display:block; filter:${isShiny ? shinyFilter(m) : ""}drop-shadow(0 3px 3px rgba(0,0,0,0.35));">${overlay}${shiny}</span>`;
   }
 
   // ワンタッチタスク初期4項目（①再出品 ②PA ③筋トレ ④リペア）
@@ -3254,6 +3334,7 @@
     ownedBuddyGears: [],
     buddyGearsMap: {},
     buddyNicknames: {},
+    gachaPityCount: 0,
     shinyUnlockedIds: [],
     shinyActiveIds: [],
     arenaDate: "",
@@ -3623,6 +3704,7 @@
   let calViewDate = new Date();
   let selectedCalDateStr = getLocalDateStr(new Date());
   let currentDexFilter = "ALL";
+  let dexShowLimit = 100;
   let currentChainFilter = "すべて";
   let customConsumeMode = "time";
   let tempQuickEditList = [];
@@ -3947,13 +4029,25 @@
     const results = [];
     let hasHighRare = false;
 
+    if (typeof appData.gachaPityCount !== "number") appData.gachaPityCount = 0;
+    // 週替わりピックアップ属性（天井SSRはこの属性から）
+    const pickupAttrs = ["grass", "water", "fire", "dark", "light"];
+    const pickupAttr = pickupAttrs[Math.floor(Date.now() / (7 * 24 * 3600 * 1000)) % pickupAttrs.length];
     for (let i = 0; i < count; i++) {
+      appData.gachaPityCount++;
+      const isPity = appData.gachaPityCount >= 200;
       const r = Math.random() * 100;
-      const targetRarity = r < 3 ? "SSR" : (r < 15 ? "SR" : (r < 45 ? "R" : "N"));
-      const pool = MONSTER_DEX.filter(m => m.rarity === targetRarity);
+      // 課金ガチャ級: SSR1.5% / SR8% / R30% / N60.5%、200連天井でピックアップSSR確定
+      const targetRarity = isPity ? "SSR" : (r < 1.5 ? "SSR" : (r < 9.5 ? "SR" : (r < 39.5 ? "R" : "N")));
+      let pool = MONSTER_DEX.filter(m => m.rarity === targetRarity);
+      if (isPity) {
+        const pickupPool = pool.filter(m => m.attr === pickupAttr);
+        if (pickupPool.length) pool = pickupPool;
+      }
       const picked = pool[Math.floor(Math.random() * pool.length)];
-      // 色違い判定（約1%の超希少出現）
-      const gotShiny = Math.random() < 0.01;
+      if (targetRarity === "SSR") appData.gachaPityCount = 0;
+      // 色違い判定（1/128）
+      const gotShiny = Math.random() < (1 / 128);
       const isNew = !appData.unlockedIds.includes(picked.id);
       if (isNew) {
         appData.unlockedIds.push(picked.id);
@@ -4120,7 +4214,7 @@
 
     const buddyStage = getBuddyEvolutionStage(buddyLv, buddy.id);
     const buddyShiny = (appData.shinyActiveIds || []).includes(buddy.id);
-    const buddyHtml = `<div id="townBuddyClickable" style="position:absolute; left:55.5%; bottom:5.5%; height:22.2%; aspect-ratio:1/1; transform:translateX(-50%); cursor:pointer; z-index:6;"><img src="${assetUrl(monsterAssetPath(buddy, buddyStage))}" alt="${buddy.name}" draggable="false" style="width:100%; height:100%; object-fit:contain; display:block; filter:${buddyShiny ? "hue-rotate(55deg) saturate(1.35) brightness(1.08) " : ""}drop-shadow(0 5px 5px rgba(0,0,0,0.4));">${buddyShiny ? `<span style="position:absolute; right:2%; top:0; color:#fef08a; text-shadow:0 0 6px #38bdf8; pointer-events:none;">✦</span>` : ""}</div>`;
+    const buddyHtml = `<div id="townBuddyClickable" style="position:absolute; left:55.5%; bottom:5.5%; height:22.2%; aspect-ratio:1/1; transform:translateX(-50%); cursor:pointer; z-index:6;"><img data-monster-id="${buddy.id}" data-monster-stage="${buddyStage}" loading="lazy" src="${monsterImgSrc(buddy, buddyStage)}" alt="${buddy.name}" draggable="false" style="width:100%; height:100%; object-fit:contain; display:block; filter:${buddyShiny ? shinyFilter(buddy) : ""}drop-shadow(0 5px 5px rgba(0,0,0,0.4));">${buddyShiny ? `<span style="position:absolute; right:2%; top:0; color:#fef08a; text-shadow:0 0 6px #38bdf8; pointer-events:none;">✦</span>` : ""}</div>`;
 
     return `
       <div id="townMainStage" style="position:relative; width:100%; height:100%; overflow:hidden; user-select:none; -webkit-user-select:none; touch-action:none;">
@@ -4509,15 +4603,16 @@
 
     const unlockedSet = new Set(appData.unlockedIds || [1]);
     const shinySet = new Set(appData.shinyUnlockedIds || []);
-    document.getElementById("dexCountText").textContent = `${unlockedSet.size} / 100`;
+    document.getElementById("dexCountText").textContent = `${unlockedSet.size} / 500`;
     const dexGrid = document.getElementById("dexGrid");
     dexGrid.innerHTML = "";
-    MONSTER_DEX.filter(m => {
+    const dexFiltered = MONSTER_DEX.filter(m => {
       if (currentDexFilter === "UNLOCKED") return unlockedSet.has(m.id);
       if (currentDexFilter === "SHINY") return shinySet.has(m.id);
       if (["SSR", "SR", "R", "N"].includes(currentDexFilter)) return m.rarity === currentDexFilter;
       return true;
-    }).forEach(m => {
+    });
+    dexFiltered.slice(0, dexShowLimit).forEach(m => {
       const unlocked = unlockedSet.has(m.id);
       const isBuddy = appData.buddyId === m.id;
       const mLv = getBuddyLevel(m.id);
@@ -4544,6 +4639,14 @@
       `;
       dexGrid.appendChild(card);
     });
+    if (dexFiltered.length > dexShowLimit) {
+      const more = document.createElement("button");
+      more.type = "button";
+      more.textContent = `もっと見る（${dexShowLimit} / ${dexFiltered.length}）`;
+      more.style.cssText = "grid-column:1/-1; padding:10px; border-radius:8px; border:1px solid #475569; background:#1e293b; color:#fff; font-weight:900; cursor:pointer;";
+      more.addEventListener("click", () => { dexShowLimit += 100; renderAll(); });
+      dexGrid.appendChild(more);
+    }
 
     renderExpeditionSection();
     renderCalorieSection();
@@ -4838,7 +4941,20 @@
         }
         if (area.id === "forest") { appData.wood += 8; appData.expCandies.S = (appData.expCandies.S || 0) + 2; }
         else if (area.id === "volcano") { appData.iron += 8; appData.speedTickets = (appData.speedTickets || 0) + 1; appData.expCandies.M = (appData.expCandies.M || 0) + 1; }
+        else if (area.encounterAttr) { appData.wood += 4; appData.iron += 4; appData.expCandies.S = (appData.expCandies.S || 0) + 1; }
         else { appData.diamond += 2; appData.crystal += 100; appData.expCandies.L = (appData.expCandies.L || 0) + 1; }
+        // 属性エリアでは該当属性N/R幻獣と遭遇（色違い1/128）
+        if (area.encounterAttr && Math.random() < 0.7) {
+          const pool = MONSTER_DEX.filter(x => x.attr === area.encounterAttr && (x.rarity === "N" || x.rarity === "R"));
+          const enc = pool[Math.floor(Math.random() * pool.length)];
+          const encShiny = Math.random() < (1 / 128);
+          if (!appData.unlockedIds.includes(enc.id)) { appData.unlockedIds.push(enc.id); stoneMsg += ` ＆ ${enc.name} 発見!!`; }
+          else { appData.buddyExpMap[enc.id] = (appData.buddyExpMap[enc.id] || 0) + 80; stoneMsg += ` ＆ ${enc.name} と再会(+80EXP)`; }
+          if (encShiny) {
+            if (!appData.shinyUnlockedIds.includes(enc.id)) { appData.shinyUnlockedIds.push(enc.id); appData.shinyActiveIds.push(enc.id); }
+            stoneMsg += " ✨色違い!!";
+          }
+        }
 
         appData.buddyExpMap[m.id] = (appData.buddyExpMap[m.id] || 0) + 90;
         triggerJuice(true); saveData(); renderAll();
@@ -5780,6 +5896,7 @@
       document.querySelectorAll(".dex-filter-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       currentDexFilter = btn.dataset.filter;
+      dexShowLimit = 100;
       renderAll();
     });
   });
