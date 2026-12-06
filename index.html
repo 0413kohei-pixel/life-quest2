@@ -2918,6 +2918,26 @@
     return "💚変化技";
   }
 
+  // 命中率（ポケモン式バランス）：弱い技・安定技は100%、高威力ほど外れやすい
+  // 期待値=威力×命中率が段階的に上がるよう調整。特殊技の威力96〜105は
+  // かえんほうしゃ型の「強いけど命中100%」安定枠、物理の高威力は外れやすい分バースト寄り。
+  function getSkillAccuracy(sk) {
+    if (!sk) return 100;
+    if (typeof sk.accuracy === "number") return sk.accuracy;
+    if (sk.cat === "status") {
+      if (sk.effect === "heal" || sk.effect === "buffAtk" || sk.effect === "buffDef") return 100;
+      return (sk.val != null && sk.val <= 0.7) ? 85 : 90; // 相手へのデバフは外れる
+    }
+    const pw = sk.power || 0;
+    if (pw <= 85) return 100;
+    if (pw <= 95) return 95;
+    if (pw <= 105) return sk.cat === "special" ? 100 : 95;
+    if (pw <= 110) return 95;
+    if (pw <= 120) return 85;
+    if (pw <= 135) return 80;
+    return 70;
+  }
+
   const MONSTER_VARIANTS = [
     { prefix: "リーフ", attr: "grass", c1: "#16a34a", c2: "#86efac", glow: "#4ade80", s1: "#ec4899", s2: "#fbcfe8", rarity: "N" },
     { prefix: "アクア", attr: "water", c1: "#2563eb", c2: "#93c5fd", glow: "#38bdf8", s1: "#0d9488", s2: "#99f6e4", rarity: "N" },
@@ -5880,7 +5900,7 @@
                     <div style="font-size:0.76rem; font-weight:900; color:#fff;">
                       <span class="attr-badge ${attrObj.cls}">${attrObj.label}</span> ${tm.num} ${tm.name}
                     </div>
-                    <div style="font-size:0.63rem; color:#94a3b8;">${tm.cat === "status" ? tm.desc : `威力${tm.power} / ${tm.desc}`}</div>
+                    <div style="font-size:0.63rem; color:#94a3b8;">${tm.cat === "status" ? `命中${getSkillAccuracy(tm)}% / ${tm.desc}` : `威力${tm.power}・命中${getSkillAccuracy(tm)}% / ${tm.desc}`}</div>
                     <div style="font-size:0.62rem; color:#fde047;">
                       ${isOwned ? "✅ レシピ解放済 (複製:🪵2 🪨2)" : `要鍛冶Lv.${tm.forgeLv} / 初回:🪵${tm.cost.wood} 🪨${tm.cost.iron}${tm.cost.diamond ? ` 💎${tm.cost.diamond}` : ""}`}
                     </div>
@@ -6270,7 +6290,7 @@
               ${renderSkillCategoryBadge(sk.cat, 20)}
               <div style="flex:1; min-width:0;">
                 <div style="font-size:0.74rem; font-weight:900; color:#fff;"><span class="attr-badge ${skAttr.cls}">${skAttr.label}</span> ${sk.name}</div>
-                <div style="font-size:0.62rem; color:#94a3b8;">${sk.cat === "status" ? sk.desc : `威力：${sk.power} ／ ${sk.desc}`}</div>
+                <div style="font-size:0.62rem; color:#94a3b8;">${sk.cat === "status" ? `命中${getSkillAccuracy(sk)}% ／ ${sk.desc}` : `威力：${sk.power}・命中${getSkillAccuracy(sk)}% ／ ${sk.desc}`}</div>
               </div>
               <span style="font-size:0.64rem; color:#38bdf8;">詳細</span>
             </button>
@@ -6341,8 +6361,8 @@
         if (!sk || !insp) return;
         insp.style.display = "block";
         const specLine = sk.cat === "status"
-          ? (sk.effect === "heal" ? `回復量：最大HPの ${Math.round(sk.val * 100)}% 回復` : `ステータス変化：倍率 ×${sk.val}`)
-          : `威力：${sk.power}（${sk.cat === "physical" ? "こうげき vs ぼうぎょ" : "とくこう vs とくぼう"}）${sk.drain ? "＋HP吸収" : ""}`;
+          ? (sk.effect === "heal" ? `回復量：最大HPの ${Math.round(sk.val * 100)}% 回復・命中${getSkillAccuracy(sk)}%` : `ステータス変化：倍率 ×${sk.val}・命中${getSkillAccuracy(sk)}%`)
+          : `威力：${sk.power}・命中${getSkillAccuracy(sk)}%（${sk.cat === "physical" ? "こうげき vs ぼうぎょ" : "とくこう vs とくぼう"}）${sk.drain ? "＋HP吸収" : ""}`;
         insp.innerHTML = `<strong>${getSkillCategoryLabel(sk.cat)}「${sk.name}」</strong><br>${specLine}<br>${sk.desc}`;
       });
     });
@@ -6514,7 +6534,7 @@
                 ${renderSkillCategoryBadge(sk.cat, 18)}
                 <div style="flex:1; min-width:0;">
                   <div style="font-size:0.7rem; font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sk.name}</div>
-                  <div style="font-size:0.6rem; color:#cbd5e1;"><span class="attr-badge ${skAttr.cls}">${skAttr.label}</span> ${sk.cat === "status" ? "補助" : `威力${sk.power}`} ${sk.cat !== "status" ? effBadge : ""}</div>
+                  <div style="font-size:0.6rem; color:#cbd5e1;"><span class="attr-badge ${skAttr.cls}">${skAttr.label}</span> ${sk.cat === "status" ? `補助・命中${getSkillAccuracy(sk)}%` : `威力${sk.power}・命中${getSkillAccuracy(sk)}%`} ${sk.cat !== "status" ? effBadge : ""}</div>
                 </div>
               </button>
             `;
@@ -6539,8 +6559,12 @@
     const skAttrKey = sk.attr || myMon.attr;
     const typeMult = getAttrMultiplier(skAttrKey, enemyMon.attr);
     let actionMsg = "";
+    const accuracy = getSkillAccuracy(sk);
+    const isHit = Math.random() * 100 < accuracy;
 
-    if (sk.cat === "status") {
+    if (!isHit) {
+      actionMsg = `${sk.name}！しかし攻撃は外れてしまった！（命中${accuracy}%）`;
+    } else if (sk.cat === "status") {
       if (sk.effect === "heal") {
         const healAmt = Math.round(mySt.hp * sk.val);
         arenaState.myCurHp = Math.min(mySt.hp, arenaState.myCurHp + healAmt);
@@ -6610,9 +6634,14 @@
       const ePowerMult = diff === "master" ? 1.32 : (diff === "hard" ? 1.15 : 0.95);
       const eAtk = (eUseSpecial ? enemySpAtk : enemyAtk) * arenaState.enemyAtkMod;
       const mDef = (eUseSpecial ? mySt.spDef : mySt.def) * arenaState.myDefMod;
-      const dmgToMe = Math.max(10, Math.round((eAtk * ePowerMult * (eAtk / Math.max(10, mDef * 0.72))) * revMult * (0.88 + Math.random() * 0.22)));
-      arenaState.myCurHp -= dmgToMe;
-      enemyActionMsg = `敵の反撃で ${dmgToMe} ダメージを受けた！`;
+      const enemyAccuracy = diff === "master" ? 90 : (diff === "hard" ? 92 : 95);
+      if (Math.random() * 100 >= enemyAccuracy) {
+        enemyActionMsg = `敵の反撃は外れた！`;
+      } else {
+        const dmgToMe = Math.max(10, Math.round((eAtk * ePowerMult * (eAtk / Math.max(10, mDef * 0.72))) * revMult * (0.88 + Math.random() * 0.22)));
+        arenaState.myCurHp -= dmgToMe;
+        enemyActionMsg = `敵の反撃で ${dmgToMe} ダメージを受けた！`;
+      }
     }
 
     if (arenaState.myCurHp <= 0) {
