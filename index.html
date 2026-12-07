@@ -1372,6 +1372,7 @@
 <script src="assets-data-19.js"></script>
 <script src="assets-data-20.js"></script>
 <script src="assets-data-21.js"></script>
+
 </head>
 <body>
   <canvas id="confettiCanvas"></canvas>
@@ -4258,7 +4259,7 @@
           ${labelHtml(slots.frontLeft || "house", 22.5, 86.5)}
           ${labelHtml(slots.frontRight || "vault", 77.5, 86.5)}
           ${decosHtml}
-          <img src="${assetUrl(`redesign/heroB/statue/lv${totalProsperityLv >= 40 ? 3 : (totalProsperityLv >= 20 ? 2 : 1)}.png`)}" alt="拠点の像" draggable="false" style="position:absolute; left:3.5%; bottom:31%; height:14%; z-index:4; filter:drop-shadow(0 4px 4px rgba(0,0,0,0.4));">
+          <img src="${assetUrl(`redesign/heroB/statue/lv${totalProsperityLv >= 40 ? 3 : (totalProsperityLv >= 20 ? 2 : 1)}.png`)}" alt="拠点の像" draggable="false" style="position:absolute; left:10%; bottom:20%; height:14%; z-index:4; filter:drop-shadow(0 4px 4px rgba(0,0,0,0.4));">
           ${renderHeroImageHtml({ id: "townHeroClickable", style: "position:absolute; left:45.5%; bottom:5%; height:21%; transform:translateX(-50%); cursor:pointer; z-index:6;", includeWeapons: true })}
           ${buddyHtml}
           <div style="position:absolute; top:2%; left:50%; transform:translateX(-50%); background:rgba(28,25,23,0.92); border:1px solid #fbbf24; border-radius:999px; padding:1px 10px; color:#fef08a; font-size:0.66rem; font-weight:900; white-space:nowrap; z-index:7;">開拓Lv.${totalProsperityLv}</div>
@@ -5105,6 +5106,28 @@
     document.getElementById("regMenuEditModal").classList.add("active");
   }
 
+  function mealPresetIndexByName(name) {
+    const presets = appData.mealPresets || [];
+    return presets.findIndex(x => x.name === name);
+  }
+  function toggleMealPreset(name, kcal, p, f, c) {
+    if (!appData.mealPresets) appData.mealPresets = JSON.parse(JSON.stringify(DEFAULT_MEAL_PRESETS));
+    const idx = mealPresetIndexByName(name);
+    if (idx >= 0) {
+      appData.mealPresets.splice(idx, 1);
+      saveData(); renderAll();
+      showToast(`⚡「${name}」をマイ定番（ワンタップ）から外しました`);
+    } else {
+      appData.mealPresets.push({ id: Date.now(), name, kcal: Math.round(Number(kcal) || 0), p: Number(p) || 0, f: Number(f) || 0, c: Number(c) || 0 });
+      saveData(); renderAll();
+      showToast(`⚡「${name}」をマイ定番（ワンタップ）に追加しました！`);
+    }
+  }
+  function mealPresetToggleBtnHtml(name) {
+    const active = mealPresetIndexByName(name) >= 0;
+    return `<button type="button" class="mp-toggle" title="${active ? "マイ定番（ワンタップ）から外す" : "マイ定番（ワンタップ）に追加"}" style="background:${active ? "rgba(16,185,129,0.35)" : "rgba(16,185,129,0.12)"}; border:1px solid #10b981; color:#6ee7b7; border-radius:6px; cursor:pointer; font-size:0.72rem; font-weight:800; padding:4px 6px; flex-shrink:0;">${active ? "⚡済" : "⚡定番"}</button>`;
+  }
+
   function renderChainMenuSection() {
     const allMenus = getAllChainMenus();
     document.getElementById("chainDbCountText").textContent = allMenus.length.toLocaleString();
@@ -5143,10 +5166,12 @@
           <div style="font-size:0.74rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.name)}</div>
           <div style="font-size:0.62rem; color:#94a3b8;">${item.kcal}kcal (P${item.p}/F${item.f}/C${item.c})</div>
         </button>
+        ${mealPresetToggleBtnHtml(item.name)}
         <button type="button" class="cm-edit" title="編集" style="background:none; border:none; cursor:pointer; font-size:0.85rem; padding:4px;">✏️</button>
         <span style="color:#6ee7b7; font-weight:900; font-size:0.95rem;">＋</span>
       `;
       wrap.querySelector(".cm-main").addEventListener("click", () => openMealAdjustModal(`[${item.chain}] ${item.name}`, item.kcal, item.p, item.f, item.c, false));
+      wrap.querySelector(".mp-toggle").addEventListener("click", () => toggleMealPreset(item.name, item.kcal, item.p, item.f, item.c));
       wrap.querySelector(".cm-edit").addEventListener("click", () => {
         const customs = appData.customChainMenus || [];
         const cIdx = customs.findIndex(x => x.chain === item.chain && x.name === item.name);
@@ -5244,10 +5269,12 @@
           <div style="font-size:0.64rem; color:#94a3b8;">${mp.kcal}kcal (P${mp.p}/F${mp.f}/C${mp.c})</div>
         </button>
         <button type="button" class="mp-edit" title="編集" style="background:none; border:none; cursor:pointer; font-size:0.85rem; padding:4px;">✏️</button>
+        <button type="button" class="mp-remove" title="マイ定番から外す" style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:0.9rem; padding:4px;">×</button>
         <span style="color:#6ee7b7; font-weight:900; font-size:0.95rem;">＋</span>
       `;
       wrap.querySelector(".mp-main").addEventListener("click", () => openMealAdjustModal(mp.name, mp.kcal, mp.p, mp.f, mp.c, false));
       wrap.querySelector(".mp-edit").addEventListener("click", () => openRegisteredMenuEdit("preset", mp, mpIdx));
+      wrap.querySelector(".mp-remove").addEventListener("click", () => toggleMealPreset(mp.name, mp.kcal, mp.p, mp.f, mp.c));
       presetGrid.appendChild(wrap);
     });
 
@@ -5267,9 +5294,11 @@
             <div style="font-size:0.78rem; font-weight:800; color:#fff;">${escapeHtml(item.name)} <span style="font-size:0.65rem; color:#94a3b8; font-weight:normal;">${item.time || ""}</span></div>
             <div style="font-size:0.68rem; color:#6ee7b7;">${item.kcal} kcal (P:${item.p}g / F:${item.f}g / C:${item.c}g)</div>
           </div>
-          <button type="button" style="background:none; border:none; color:#ef4444; font-size:1rem; padding:4px 8px; cursor:pointer;">×</button>
+          ${mealPresetToggleBtnHtml(item.name)}
+          <button type="button" class="meal-log-del" style="background:none; border:none; color:#ef4444; font-size:1rem; padding:4px 8px; cursor:pointer;">×</button>
         `;
-        row.querySelector("button").addEventListener("click", () => {
+        row.querySelector(".mp-toggle").addEventListener("click", () => toggleMealPreset(item.name, item.kcal, item.p, item.f, item.c));
+        row.querySelector(".meal-log-del").addEventListener("click", () => {
           appData.mealLogs[todayKey].splice(origIdx, 1);
           saveData(); renderAll();
           showToast("食事ログを削除しました");
@@ -5598,9 +5627,11 @@
           <div style="font-size:0.74rem; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(entry.name)}</div>
           <div style="font-size:0.64rem; color:#94a3b8;">${entry.date} / ${entry.kcal}kcal (P${entry.p}/F${entry.f}/C${entry.c})</div>
         </div>
-        <button type="button" style="background:rgba(16,185,129,0.2); border:1px solid #10b981; color:#6ee7b7; border-radius:6px; padding:4px 7px; font-size:0.68rem; font-weight:800; cursor:pointer; flex-shrink:0;">＋再記録</button>
+        ${mealPresetToggleBtnHtml(entry.name)}
+        <button type="button" class="hist-rerecord" style="background:rgba(16,185,129,0.2); border:1px solid #10b981; color:#6ee7b7; border-radius:6px; padding:4px 7px; font-size:0.68rem; font-weight:800; cursor:pointer; flex-shrink:0;">＋再記録</button>
       `;
-      row.querySelector("button").addEventListener("click", () => openMealAdjustModal(entry.name, entry.kcal, entry.p, entry.f, entry.c, false));
+      row.querySelector(".mp-toggle").addEventListener("click", () => toggleMealPreset(entry.name, entry.kcal, entry.p, entry.f, entry.c));
+      row.querySelector(".hist-rerecord").addEventListener("click", () => openMealAdjustModal(entry.name, entry.kcal, entry.p, entry.f, entry.c, false));
       container.appendChild(row);
     });
   }
