@@ -4699,77 +4699,77 @@
     const labelEl = document.getElementById("latestBodyStatText");
     const detailBanner = document.getElementById("bodyPointDetailBanner");
     if (!box || !labelEl) return;
-
     const range = appData.bodyChartRange || "week";
     document.querySelectorAll("#bodyRangeTabs .period-tab-btn").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.range === range);
+      btn.setAttribute("aria-pressed", btn.dataset.range === range ? "true" : "false");
     });
     const customRow = document.getElementById("bodyCustomRangeRow");
     if (customRow) customRow.style.display = range === "custom" ? "grid" : "none";
-
-    const allList = (appData.bodyMetrics || []).slice().sort((a, b) => a.date.localeCompare(b.date));
-    if (allList.length === 0) {
+    const parseLocal = s => { const p = String(s).split("-").map(Number); return new Date(p[0], (p[1]||1)-1, p[2]||1); };
+    const fmt = d => `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+    const allList = (appData.bodyMetrics || []).filter(x => x && x.date && isFinite(x.weight)).slice().sort((a,b)=>a.date.localeCompare(b.date));
+    if (!allList.length) {
       labelEl.textContent = "未記録";
-      box.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.72rem; padding:14px;">体重・体脂肪率を記録すると推移グラフが表示されます</div>`;
+      box.innerHTML = `<div style="text-align:center;color:#64748b;font-size:0.72rem;padding:14px;">体重・体脂肪率を記録すると推移グラフが表示されます</div>`;
       return;
     }
-    const latest = allList[allList.length - 1];
-    labelEl.textContent = `最新(${latest.date.slice(5)}): ${latest.weight}kg${latest.fat !== null ? ` / ${latest.fat}%` : ""}`;
-
-    const now = new Date();
-    const filtered = allList.filter(item => {
-      const d = new Date(item.date);
-      const diffDays = Math.floor((now - d) / 86400000);
-      if (range === "week") return diffDays >= 0 && diffDays <= 7;
-      if (range === "month") return diffDays >= 0 && diffDays <= 31;
-      if (range === "year") return diffDays >= 0 && diffDays <= 365;
-      if (range === "custom") {
-        const s = document.getElementById("bodyStartDate").value;
-        const e = document.getElementById("bodyEndDate").value;
-        if (s && item.date < s) return false;
-        if (e && item.date > e) return false;
-        return true;
-      }
-      return true;
-    });
-
-    if (filtered.length === 0) {
-      box.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:0.72rem; padding:12px;">選択期間内の計測データがありません</div>`;
+    const latest = allList[allList.length-1];
+    labelEl.textContent = `最新(${latest.date.slice(5)}): ${latest.weight}kg${latest.fat!=null?` / ${latest.fat}%`:""}`;
+    const today = parseLocal(getLocalDateStr(new Date()));
+    let start, end = today, rangeLabel = "";
+    if (range === "week") { start = new Date(today); start.setDate(start.getDate()-6); rangeLabel = "直近7日"; }
+    else if (range === "month") { start = new Date(today); start.setDate(start.getDate()-29); rangeLabel = "直近30日"; }
+    else if (range === "year") { start = new Date(today); start.setDate(start.getDate()-364); rangeLabel = "直近1年（月平均）"; }
+    else if (range === "custom") {
+      const sEl = document.getElementById("bodyStartDate"), eEl = document.getElementById("bodyEndDate");
+      if (sEl && !sEl.value) { const d=new Date(today); d.setDate(d.getDate()-29); sEl.value=getLocalDateStr(d); }
+      if (eEl && !eEl.value) eEl.value = getLocalDateStr(today);
+      start = sEl && sEl.value ? parseLocal(sEl.value) : parseLocal(allList[0].date);
+      end = eEl && eEl.value ? parseLocal(eEl.value) : today;
+      if (end < start) { const t=start; start=end; end=t; }
+      rangeLabel = "指定期間";
+    } else { start = parseLocal(allList[0].date); end = parseLocal(latest.date); rangeLabel = "全期間"; }
+    if (end <= start) end = new Date(start.getTime()+86400000);
+    let filtered = allList.filter(x => { const d=parseLocal(x.date); return d>=start && d<=end; });
+    // 年表示は月平均に集計（点が多すぎて潰れるのを防ぐ）
+    let points = filtered;
+    if (range === "year" && filtered.length > 12) {
+      const byMonth = {};
+      filtered.forEach(x => { const k=x.date.slice(0,7); (byMonth[k]=byMonth[k]||[]).push(x); });
+      points = Object.keys(byMonth).sort().map(k => {
+        const arr=byMonth[k], fats=arr.filter(x=>x.fat!=null);
+        return { date:k+"-15", label:k, weight:Math.round(arr.reduce((s,x)=>s+x.weight,0)/arr.length*10)/10,
+                 fat:fats.length?Math.round(fats.reduce((s,x)=>s+x.fat,0)/fats.length*10)/10:null };
+      });
+    }
+    const header = `<div style="display:flex;justify-content:space-between;font-size:0.68rem;color:#c4b5fd;font-weight:800;padding:0 2px 4px;"><span>${rangeLabel}</span><span>${fmt(start)} 〜 ${fmt(end)}・${filtered.length}件</span></div>`;
+    if (!points.length) {
+      box.innerHTML = header + `<div style="text-align:center;color:#94a3b8;font-size:0.72rem;padding:12px;">選択期間内の計測データがありません</div>`;
       return;
     }
-
-    const weights = filtered.map(x => x.weight);
-    const minW = Math.min(...weights) - 1;
-    const maxW = Math.max(...weights) + 1;
-    const w = 320, h = 84;
-    const coords = filtered.map((item, i) => {
-      const x = filtered.length === 1 ? w / 2 : 20 + (i / (filtered.length - 1)) * (w - 40);
-      const y = h - 18 - ((item.weight - minW) / Math.max(0.1, maxW - minW)) * (h - 34);
-      return { x, y, item, idx: i };
+    const weights = points.map(x=>x.weight);
+    const minW = Math.min(...weights)-1, maxW = Math.max(...weights)+1;
+    const w=320,h=96, span=end-start;
+    const coords = points.map((item,i)=>{
+      const x = 22 + Math.min(1,Math.max(0,(parseLocal(item.date)-start)/span))*(w-44);
+      const y = h-24-((item.weight-minW)/Math.max(0.1,maxW-minW))*(h-44);
+      return {x,y,item,idx:i};
     });
-
-    const pts = coords.map(c => `${c.x},${c.y}`).join(" ");
-    const dots = coords.map(c => {
-      const isSel = selectedBodyPointIdx === c.idx;
-      return `
-        <g class="body-chart-dot" data-idx="${c.idx}" style="cursor:pointer;">
-          <circle cx="${c.x}" cy="${c.y}" r="11" fill="transparent"/>
-          <circle cx="${c.x}" cy="${c.y}" r="${isSel ? 5.2 : 3.6}" fill="${isSel ? "#fde047" : "#f472b6"}" stroke="#090d16" stroke-width="1.2"/>
-          <text x="${c.x}" y="${c.y - 6}" text-anchor="middle" font-size="7" font-weight="bold" fill="${isSel ? "#fde047" : "#fff"}">${c.item.weight}</text>
-        </g>
-      `;
+    const pts = coords.map(c=>`${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+    const showLabel = coords.length<=14;
+    const dots = coords.map(c=>{
+      const sel = selectedBodyPointIdx===c.idx;
+      return `<g class="body-chart-dot" data-idx="${c.idx}" style="cursor:pointer;"><circle cx="${c.x}" cy="${c.y}" r="11" fill="transparent"/><circle cx="${c.x}" cy="${c.y}" r="${sel?5.2:3.6}" fill="${sel?"#fde047":"#f472b6"}" stroke="#090d16" stroke-width="1.2"/>${showLabel||sel?`<text x="${c.x}" y="${c.y-6}" text-anchor="middle" font-size="7" font-weight="bold" fill="${sel?"#fde047":"#fff"}">${c.item.weight}</text>`:""}</g>`;
     }).join("");
-
-    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%; height:84px; display:block;">${filtered.length > 1 ? `<polyline fill="none" stroke="#a855f7" stroke-width="2" points="${pts}"/>` : ""}${dots}</svg>`;
-
-    box.querySelectorAll(".body-chart-dot").forEach(el => {
-      el.addEventListener("click", () => {
-        const idx = Number(el.dataset.idx);
-        selectedBodyPointIdx = idx;
-        const rec = filtered[idx];
-        if (rec && detailBanner) {
-          detailBanner.innerHTML = `📅 <strong>${rec.date}</strong> ／ ⚖️ 体重：<strong>${rec.weight} kg</strong> ／ 🔥 体脂肪率：<strong>${rec.fat !== null ? rec.fat + "%" : "未計測"}</strong>`;
-        }
+    const first=points[0], last=points[points.length-1];
+    const diff = Math.round((last.weight-first.weight)*10)/10;
+    box.innerHTML = header + `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:96px;display:block;">${coords.length>1?`<polyline fill="none" stroke="#a855f7" stroke-width="2" points="${pts}"/>`:""}${dots}<text x="22" y="${h-6}" font-size="7.5" fill="#94a3b8">${fmt(start)}</text><text x="${w-22}" y="${h-6}" text-anchor="end" font-size="7.5" fill="#94a3b8">${fmt(end)}</text></svg><div style="text-align:center;font-size:0.68rem;color:#94a3b8;">期間内変化：<strong style="color:${diff<=0?"#34d399":"#fbbf24"};">${diff>0?"+":""}${diff}kg</strong>（${first.weight}kg → ${last.weight}kg）</div>`;
+    box.querySelectorAll(".body-chart-dot").forEach(el=>{
+      el.addEventListener("click",()=>{
+        const idx=Number(el.dataset.idx); selectedBodyPointIdx=idx;
+        const rec=points[idx];
+        if (rec && detailBanner) detailBanner.innerHTML=`📅 <strong>${rec.label||rec.date}</strong> ／ ⚖️ 体重：<strong>${rec.weight} kg</strong> ／ 🔥 体脂肪率：<strong>${rec.fat!=null?rec.fat+"%":"未計測"}</strong>`;
         renderBodyMetricsChart();
       });
     });
