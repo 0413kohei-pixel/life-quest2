@@ -1663,11 +1663,11 @@
         <div class="card-title" style="color:#e9d5ff;">📊 ボディメイク記録（体重・体脂肪率）</div>
         <span style="font-size:0.68rem; color:#94a3b8;" id="latestBodyStatText">未記録</span>
       </div>
-      <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:6px; margin-bottom:7px; min-width:0;">
+      <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px; margin-bottom:6px; min-width:0; box-sizing:border-box;">
         <input type="number" id="inputBodyWeight" step="0.1" placeholder="体重 (kg)" style="width:100%; min-width:0; box-sizing:border-box; padding:7px; border-radius:8px; border:1px solid #334155; background:#090d16; color:#fff; font-size:0.8rem;">
         <input type="number" id="inputBodyFat" step="0.1" placeholder="体脂肪 (%)" style="width:100%; min-width:0; box-sizing:border-box; padding:7px; border-radius:8px; border:1px solid #334155; background:#090d16; color:#fff; font-size:0.8rem;">
-        <button type="button" id="btnSaveBodyMetric" style="background:#a855f7; color:#fff; border:none; border-radius:8px; padding:0 12px; font-weight:900; font-size:0.76rem; cursor:pointer; white-space:nowrap; flex-shrink:0;">記録</button>
       </div>
+      <button type="button" id="btnSaveBodyMetric" style="display:block; width:100%; box-sizing:border-box; background:#a855f7; color:#fff; border:none; border-radius:8px; padding:8px 12px; margin-bottom:7px; font-weight:900; font-size:0.8rem; cursor:pointer; white-space:nowrap;">記録</button>
       <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:3px; margin-bottom:6px;" id="bodyRangeTabs">
         <button type="button" class="period-tab-btn active" data-range="week">週</button>
         <button type="button" class="period-tab-btn" data-range="month">月</button>
@@ -1686,8 +1686,8 @@
         <span style="font-size:0.7rem; color:#94a3b8;">〜</span>
         <input type="date" id="bodyEndDate" style="padding:4px; border-radius:6px; border:1px solid #334155; background:#090d16; color:#fff; font-size:0.7rem;">
       </div>
-      <div id="bodyPointDetailBanner" style="background:rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); border-radius:7px; padding:4px 8px; font-size:0.7rem; color:#f3e8ff; margin-bottom:5px; text-align:center;">
-        📍 グラフの丸ポイントをタップすると日付・体重・体脂肪率を表示します
+      <div id="bodyPointDetailBanner" style="white-space:nowrap; overflow:hidden; background:rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.45); border-radius:7px; padding:4px 8px; font-size:0.7rem; color:#f3e8ff; margin-bottom:5px; text-align:center;">
+        📍 ポイントをタップで詳細表示
       </div>
       <div id="bodyChartSvgBox" style="background:#090d16; border:1px solid #1e293b; border-radius:10px; padding:6px;"></div>
     </div>
@@ -4837,7 +4837,8 @@
     }
     if (end <= start) end = addDaysD(start, 1);
     const totalCount = points.reduce((s,pt)=>s+(pt.count||1),0);
-    const header = `<div style="display:flex;justify-content:space-between;gap:6px;font-size:0.68rem;color:#c4b5fd;font-weight:800;padding:0 2px 4px;"><span>${rangeLabel}</span><span>${range==="week"||range==="custom"||range==="all" ? `${fmt(start)} 〜 ${fmt(end)}・` : ""}${totalCount}件</span></div>`;
+    const heading = (range==="month"||range==="year") ? `${rangeLabel}・${totalCount}件` : `${fmt(start)}〜${start.getFullYear()===end.getFullYear()?`${end.getMonth()+1}/${end.getDate()}`:fmt(end)}・${totalCount}件`;
+    const header = `<div style="font-size:0.72rem;color:#c4b5fd;font-weight:800;padding:0 2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${heading}</div>`;
     if (!points.length) {
       box.innerHTML = header + `<div style="text-align:center;color:#94a3b8;font-size:0.72rem;line-height:1.7;padding:14px 8px;word-break:keep-all;text-wrap:balance;">選択期間内の計測データがありません<br>◀▶・スワイプ・日付指定で移動できます</div>`;
       return;
