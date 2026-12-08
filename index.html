@@ -1663,10 +1663,10 @@
         <div class="card-title" style="color:#e9d5ff;">📊 ボディメイク記録（体重・体脂肪率）</div>
         <span style="font-size:0.68rem; color:#94a3b8;" id="latestBodyStatText">未記録</span>
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:6px; margin-bottom:7px;">
-        <input type="number" id="inputBodyWeight" step="0.1" placeholder="体重 (kg)" style="padding:7px; border-radius:8px; border:1px solid #334155; background:#090d16; color:#fff; font-size:0.8rem;">
-        <input type="number" id="inputBodyFat" step="0.1" placeholder="体脂肪 (%)" style="padding:7px; border-radius:8px; border:1px solid #334155; background:#090d16; color:#fff; font-size:0.8rem;">
-        <button type="button" id="btnSaveBodyMetric" style="background:#a855f7; color:#fff; border:none; border-radius:8px; padding:0 12px; font-weight:900; font-size:0.76rem; cursor:pointer;">記録</button>
+      <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:6px; margin-bottom:7px; min-width:0;">
+        <input type="number" id="inputBodyWeight" step="0.1" placeholder="体重 (kg)" style="width:100%; min-width:0; box-sizing:border-box; padding:7px; border-radius:8px; border:1px solid #334155; background:#090d16; color:#fff; font-size:0.8rem;">
+        <input type="number" id="inputBodyFat" step="0.1" placeholder="体脂肪 (%)" style="width:100%; min-width:0; box-sizing:border-box; padding:7px; border-radius:8px; border:1px solid #334155; background:#090d16; color:#fff; font-size:0.8rem;">
+        <button type="button" id="btnSaveBodyMetric" style="background:#a855f7; color:#fff; border:none; border-radius:8px; padding:0 12px; font-weight:900; font-size:0.76rem; cursor:pointer; white-space:nowrap; flex-shrink:0;">記録</button>
       </div>
       <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:3px; margin-bottom:6px;" id="bodyRangeTabs">
         <button type="button" class="period-tab-btn active" data-range="week">週</button>
@@ -4791,7 +4791,7 @@
     const allList = (appData.bodyMetrics || []).filter(x => x && x.date && isFinite(x.weight)).slice().sort((a,b)=>a.date.localeCompare(b.date));
     if (!allList.length) {
       labelEl.textContent = "未記録";
-      box.innerHTML = `<div style="text-align:center;color:#64748b;font-size:0.72rem;padding:14px;">体重・体脂肪率を記録すると推移グラフが表示されます</div>`;
+      box.innerHTML = `<div style="text-align:center;color:#64748b;font-size:0.72rem;line-height:1.7;padding:14px 8px;word-break:keep-all;text-wrap:balance;">体重・体脂肪率を記録すると<br>推移グラフが表示されます</div>`;
       return;
     }
     const latest = allList[allList.length-1];
@@ -4839,7 +4839,7 @@
     const totalCount = points.reduce((s,pt)=>s+(pt.count||1),0);
     const header = `<div style="display:flex;justify-content:space-between;gap:6px;font-size:0.68rem;color:#c4b5fd;font-weight:800;padding:0 2px 4px;"><span>${rangeLabel}</span><span>${range==="week"||range==="custom"||range==="all" ? `${fmt(start)} 〜 ${fmt(end)}・` : ""}${totalCount}件</span></div>`;
     if (!points.length) {
-      box.innerHTML = header + `<div style="text-align:center;color:#94a3b8;font-size:0.72rem;padding:12px;">選択期間内の計測データがありません（◀▶・スワイプ・日付指定で移動できます）</div>`;
+      box.innerHTML = header + `<div style="text-align:center;color:#94a3b8;font-size:0.72rem;line-height:1.7;padding:14px 8px;word-break:keep-all;text-wrap:balance;">選択期間内の計測データがありません<br>◀▶・スワイプ・日付指定で移動できます</div>`;
       return;
     }
     const weights = points.map(x=>x.weight);
@@ -5285,11 +5285,10 @@
         </button>
         ${mealPresetToggleBtnHtml(item.name)}
         <button type="button" class="cm-edit" title="編集" style="background:none; border:none; cursor:pointer; font-size:0.85rem; padding:4px;">✏️</button>
-        <span style="color:#6ee7b7; font-weight:900; font-size:0.95rem;">＋</span>
       `;
-      wrap.querySelector(".cm-main").addEventListener("click", () => openMealAdjustModal(`[${item.chain}] ${item.name}`, item.kcal, item.p, item.f, item.c, false));
-      wrap.querySelector(".mp-toggle").addEventListener("click", () => toggleMealPreset(item.name, item.kcal, item.p, item.f, item.c));
-      wrap.querySelector(".cm-edit").addEventListener("click", () => {
+      wrap.addEventListener("click", () => openMealAdjustModal(`[${item.chain}] ${item.name}`, item.kcal, item.p, item.f, item.c, false));
+      wrap.querySelector(".mp-toggle").addEventListener("click", e => { e.stopPropagation(); toggleMealPreset(item.name, item.kcal, item.p, item.f, item.c); });
+      wrap.querySelector(".cm-edit").addEventListener("click", e => { e.stopPropagation();
         const customs = appData.customChainMenus || [];
         const cIdx = customs.findIndex(x => x.chain === item.chain && x.name === item.name);
         openRegisteredMenuEdit(cIdx >= 0 ? "custom" : "builtin", item, cIdx);
@@ -5396,11 +5395,10 @@
         </button>
         <button type="button" class="mp-edit" title="編集" style="background:none; border:none; cursor:pointer; font-size:0.85rem; padding:4px;">✏️</button>
         <button type="button" class="mp-remove" title="マイ定番から外す" style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:0.9rem; padding:4px;">×</button>
-        <span style="color:#6ee7b7; font-weight:900; font-size:0.95rem;">＋</span>
       `;
-      wrap.querySelector(".mp-main").addEventListener("click", () => openMealAdjustModal(mp.name, mp.kcal, mp.p, mp.f, mp.c, false));
-      wrap.querySelector(".mp-edit").addEventListener("click", () => openRegisteredMenuEdit("preset", mp, mpIdx));
-      wrap.querySelector(".mp-remove").addEventListener("click", () => toggleMealPreset(mp.name, mp.kcal, mp.p, mp.f, mp.c));
+      wrap.addEventListener("click", () => openMealAdjustModal(mp.name, mp.kcal, mp.p, mp.f, mp.c, false));
+      wrap.querySelector(".mp-edit").addEventListener("click", e => { e.stopPropagation(); openRegisteredMenuEdit("preset", mp, mpIdx); });
+      wrap.querySelector(".mp-remove").addEventListener("click", e => { e.stopPropagation(); toggleMealPreset(mp.name, mp.kcal, mp.p, mp.f, mp.c); });
       presetGrid.appendChild(wrap);
     });
 
@@ -7255,6 +7253,7 @@
   document.querySelectorAll("#bodyRangeTabs .period-tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       appData.bodyChartRange = btn.dataset.range;
+      bodyAnchorStr = getLocalDateStr(new Date());
       selectedBodyPointIdx = null;
       saveData(); renderBodyMetricsChart();
     });
@@ -7370,6 +7369,7 @@
   document.querySelectorAll("#calPeriodTabs .period-tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       appData.calPeriod = btn.dataset.period;
+      calAnchorStr = getLocalDateStr(new Date());
       saveData(); renderCalorieSection();
     });
   });
