@@ -864,9 +864,15 @@
 
   .meal-preset-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px;
+    min-width: 0;
   }
+  .period-nav-row { display:flex; align-items:center; gap:5px; margin:6px 0; min-width:0; }
+  .period-nav-btn { flex:0 0 auto; background:rgba(148,163,184,0.14); border:1px solid #475569; color:#e2e8f0; border-radius:8px; padding:6px 9px; font-size:0.74rem; font-weight:900; cursor:pointer; }
+  .period-nav-label { flex:1 1 auto; min-width:0; text-align:center; font-size:0.74rem; font-weight:900; color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .period-nav-date { flex:0 1 118px; min-width:0; padding:5px 4px; border-radius:8px; border:1px solid #334155; background:#090d16; color:#fff; font-size:0.68rem; }
+  .mp-name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
 
   .meal-preset-btn {
     background: rgba(16, 185, 129, 0.1);
@@ -879,7 +885,13 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    gap: 2px;
   }
+  .meal-preset-btn > button, .meal-preset-btn > span { flex-shrink: 0; }
+  .meal-preset-btn > .mp-main, .meal-preset-btn > .cm-main { flex: 1 1 auto; min-width: 0; }
 
   .meal-preset-btn:active { transform: scale(0.96); }
 
@@ -1570,7 +1582,7 @@
 
   <!-- ==================== タブ2：カロミル風 カロリー＆PFC管理 ==================== -->
   <div class="tab-panel" id="panel-calorie">
-    <div class="cal-summary-card">
+    <div class="cal-summary-card" id="calSummaryCard">
       <div class="period-tabs" id="calPeriodTabs">
         <button type="button" class="period-tab-btn active" data-period="day">1日</button>
         <button type="button" class="period-tab-btn" data-period="week">1週間</button>
@@ -1578,6 +1590,12 @@
         <button type="button" class="period-tab-btn" data-period="year">1年間</button>
       </div>
 
+      <div class="period-nav-row">
+        <button type="button" class="period-nav-btn" id="calPeriodPrevBtn" aria-label="前の期間">◀ 前</button>
+        <div class="period-nav-label" id="calPeriodLabel"></div>
+        <input type="date" class="period-nav-date" id="calAnchorDate" aria-label="日付を指定">
+        <button type="button" class="period-nav-btn" id="calPeriodNextBtn" aria-label="次の期間">次 ▶</button>
+      </div>
       <div class="card-title-row">
         <div class="card-title" style="color:#6ee7b7;" id="calTodayHeader">🥗 今日のカロリー＆PFC</div>
         <button type="button" id="btnOpenCalTarget" style="background:rgba(16,185,129,0.2); border:1px solid #10b981; color:#6ee7b7; font-size:0.7rem; padding:3px 8px; border-radius:6px; cursor:pointer; font-weight:bold;">🎯 期間目標設定</button>
@@ -1657,6 +1675,12 @@
         <button type="button" class="period-tab-btn" data-range="all">全期間</button>
         <button type="button" class="period-tab-btn" data-range="custom">指定期間</button>
       </div>
+      <div class="period-nav-row" id="bodyNavRow">
+        <button type="button" class="period-nav-btn" id="bodyPrevBtn" aria-label="前の期間">◀ 前</button>
+        <div class="period-nav-label" id="bodyPeriodLabel"></div>
+        <input type="date" class="period-nav-date" id="bodyAnchorDate" aria-label="日付を指定">
+        <button type="button" class="period-nav-btn" id="bodyNextBtn" aria-label="次の期間">次 ▶</button>
+      </div>
       <div id="bodyCustomRangeRow" style="display:none; grid-template-columns:1fr auto 1fr; gap:4px; align-items:center; margin-bottom:6px;">
         <input type="date" id="bodyStartDate" style="padding:4px; border-radius:6px; border:1px solid #334155; background:#090d16; color:#fff; font-size:0.7rem;">
         <span style="font-size:0.7rem; color:#94a3b8;">〜</span>
@@ -1704,7 +1728,7 @@
 
     <!-- 今日の食事記録リスト -->
     <div class="card-title-row" style="margin-top:8px;">
-      <div class="card-title" style="color:#e2e8f0;">📝 今日の食事ログ</div>
+      <div class="card-title" style="color:#e2e8f0;" id="mealLogTitle">📝 今日の食事ログ</div>
     </div>
     <div id="todayMealList"></div>
   </div>
@@ -3500,6 +3524,57 @@
     return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
   }
 
+  // ---- 期間ナビ共通ヘルパー（週=月曜始まり） ----
+  let bodyAnchorStr = getLocalDateStr(new Date());
+  let calAnchorStr = getLocalDateStr(new Date());
+  function parseLocalDate(s) { const p = String(s||"").split("-").map(Number); return new Date(p[0]||2000, (p[1]||1)-1, p[2]||1); }
+  function addDaysD(d, n) { const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+  function mondayOf(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const dow = (x.getDay()+6)%7; x.setDate(x.getDate()-dow); return x; }
+  function addMonthsClamp(d, n) { const day = d.getDate(); const x = new Date(d.getFullYear(), d.getMonth()+n, 1); const last = new Date(x.getFullYear(), x.getMonth()+1, 0).getDate(); x.setDate(Math.min(day, last)); return x; }
+  function periodRangeOf(period, anchorStr) {
+    const a = parseLocalDate(anchorStr);
+    if (period === "week") { const st = mondayOf(a); return { start: st, end: addDaysD(st, 6) }; }
+    if (period === "month") return { start: new Date(a.getFullYear(), a.getMonth(), 1), end: new Date(a.getFullYear(), a.getMonth()+1, 0) };
+    if (period === "year") return { start: new Date(a.getFullYear(), 0, 1), end: new Date(a.getFullYear(), 11, 31) };
+    return { start: a, end: a };
+  }
+  function shiftAnchorStr(period, anchorStr, dir) {
+    const a = parseLocalDate(anchorStr);
+    if (period === "week") return getLocalDateStr(addDaysD(a, 7*dir));
+    if (period === "month") return getLocalDateStr(addMonthsClamp(a, dir));
+    if (period === "year") return getLocalDateStr(addMonthsClamp(a, 12*dir));
+    return getLocalDateStr(addDaysD(a, dir));
+  }
+  function periodLabelOf(period, anchorStr) {
+    const { start, end } = periodRangeOf(period, anchorStr);
+    const f = d => `${d.getMonth()+1}/${d.getDate()}`;
+    if (period === "day") return `${start.getFullYear()}/${f(start)}`;
+    if (period === "week") return `${start.getFullYear()}/${f(start)}〜${f(end)}（月〜日）`;
+    if (period === "month") return `${start.getFullYear()}年${start.getMonth()+1}月`;
+    if (period === "year") return `${start.getFullYear()}年`;
+    return "";
+  }
+  function bindHorizontalSwipe(el, onSwipe) {
+    if (!el || el.dataset.swipeBound) return;
+    el.dataset.swipeBound = "1";
+    let sx = null, sy = null;
+    el.addEventListener("touchstart", e => { const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+    el.addEventListener("touchend", e => {
+      if (sx == null) return;
+      const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      sx = sy = null;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6) onSwipe(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+  function fitMenuNameRem(name, base) {
+    const len = [...String(name||"")].length;
+    if (len <= 7) return base;
+    if (len <= 10) return Math.round(base*0.9*100)/100;
+    if (len <= 13) return Math.round(base*0.8*100)/100;
+    if (len <= 17) return Math.round(base*0.7*100)/100;
+    return Math.round(base*0.6*100)/100;
+  }
+
   let memoryFallback = null;
   let appData = (() => {
     try {
@@ -4706,7 +4781,12 @@
     });
     const customRow = document.getElementById("bodyCustomRangeRow");
     if (customRow) customRow.style.display = range === "custom" ? "grid" : "none";
-    const parseLocal = s => { const p = String(s).split("-").map(Number); return new Date(p[0], (p[1]||1)-1, p[2]||1); };
+    const navRow = document.getElementById("bodyNavRow");
+    if (navRow) navRow.style.display = (range === "all" || range === "custom") ? "none" : "flex";
+    const navLabel = document.getElementById("bodyPeriodLabel");
+    if (navLabel) navLabel.textContent = periodLabelOf(range, bodyAnchorStr) + (range === "month" ? "（月平均）" : range === "year" ? "（年平均）" : "");
+    const anchorInput = document.getElementById("bodyAnchorDate");
+    if (anchorInput && anchorInput.value !== bodyAnchorStr) anchorInput.value = bodyAnchorStr;
     const fmt = d => `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
     const allList = (appData.bodyMetrics || []).filter(x => x && x.date && isFinite(x.weight)).slice().sort((a,b)=>a.date.localeCompare(b.date));
     if (!allList.length) {
@@ -4716,60 +4796,92 @@
     }
     const latest = allList[allList.length-1];
     labelEl.textContent = `最新(${latest.date.slice(5)}): ${latest.weight}kg${latest.fat!=null?` / ${latest.fat}%`:""}`;
-    const today = parseLocal(getLocalDateStr(new Date()));
-    let start, end = today, rangeLabel = "";
-    if (range === "week") { start = new Date(today); start.setDate(start.getDate()-6); rangeLabel = "直近7日"; }
-    else if (range === "month") { start = new Date(today); start.setDate(start.getDate()-29); rangeLabel = "直近30日"; }
-    else if (range === "year") { start = new Date(today); start.setDate(start.getDate()-364); rangeLabel = "直近1年（月平均）"; }
-    else if (range === "custom") {
+    const today = parseLocalDate(getLocalDateStr(new Date()));
+    const avgOf = arr => {
+      const fats = arr.filter(x=>x.fat!=null);
+      return { weight: Math.round(arr.reduce((s,x)=>s+Number(x.weight),0)/arr.length*10)/10,
+               fat: fats.length ? Math.round(fats.reduce((s,x)=>s+Number(x.fat),0)/fats.length*10)/10 : null, count: arr.length };
+    };
+    let start, end, rangeLabel = "", points = [], categorical = false, highlightKey = null, axisLabels = null;
+    if (range === "week") {
+      ({ start, end } = periodRangeOf("week", bodyAnchorStr));
+      rangeLabel = `指定週 ${fmt(start)}〜${fmt(end)}`;
+      const byDate = {};
+      allList.forEach(x => { const d = parseLocalDate(x.date); if (d>=start && d<=end) (byDate[x.date]=byDate[x.date]||[]).push(x); });
+      points = Object.keys(byDate).sort().map(k => ({ date:k, label:k, slot:(parseLocalDate(k)-start)/86400000, ...avgOf(byDate[k]) }));
+      axisLabels = ["月","火","水","木","金","土","日"].map((w,i)=>{ const d=addDaysD(start,i); return `${d.getMonth()+1}/${d.getDate()}${w}`; });
+    } else if (range === "month" || range === "year") {
+      categorical = true;
+      const keyOf = x => range === "month" ? x.date.slice(0,7) : x.date.slice(0,4);
+      highlightKey = range === "month" ? bodyAnchorStr.slice(0,7) : bodyAnchorStr.slice(0,4);
+      const byKey = {};
+      allList.forEach(x => { const k=keyOf(x); (byKey[k]=byKey[k]||[]).push(x); });
+      points = Object.keys(byKey).sort().map(k => ({ date:k, label: range==="month" ? `${k.slice(0,4)}年${Number(k.slice(5,7))}月平均` : `${k}年平均`, key:k, ...avgOf(byKey[k]) }));
+      const sel = points.find(pt=>pt.key===highlightKey);
+      rangeLabel = range === "month"
+        ? `${highlightKey.slice(0,4)}年${Number(highlightKey.slice(5,7))}月平均${sel?` ${sel.weight}kg（${sel.count}件）`:" データなし"}`
+        : `${highlightKey}年平均${sel?` ${sel.weight}kg（${sel.count}件）`:" データなし"}`;
+      start = parseLocalDate(allList[0].date); end = parseLocalDate(latest.date);
+    } else if (range === "custom") {
       const sEl = document.getElementById("bodyStartDate"), eEl = document.getElementById("bodyEndDate");
       if (sEl && !sEl.value) { const d=new Date(today); d.setDate(d.getDate()-29); sEl.value=getLocalDateStr(d); }
       if (eEl && !eEl.value) eEl.value = getLocalDateStr(today);
-      start = sEl && sEl.value ? parseLocal(sEl.value) : parseLocal(allList[0].date);
-      end = eEl && eEl.value ? parseLocal(eEl.value) : today;
+      start = sEl && sEl.value ? parseLocalDate(sEl.value) : parseLocalDate(allList[0].date);
+      end = eEl && eEl.value ? parseLocalDate(eEl.value) : today;
       if (end < start) { const t=start; start=end; end=t; }
       rangeLabel = "指定期間";
-    } else { start = parseLocal(allList[0].date); end = parseLocal(latest.date); rangeLabel = "全期間"; }
-    if (end <= start) end = new Date(start.getTime()+86400000);
-    let filtered = allList.filter(x => { const d=parseLocal(x.date); return d>=start && d<=end; });
-    // 年表示は月平均に集計（点が多すぎて潰れるのを防ぐ）
-    let points = filtered;
-    if (range === "year" && filtered.length > 12) {
-      const byMonth = {};
-      filtered.forEach(x => { const k=x.date.slice(0,7); (byMonth[k]=byMonth[k]||[]).push(x); });
-      points = Object.keys(byMonth).sort().map(k => {
-        const arr=byMonth[k], fats=arr.filter(x=>x.fat!=null);
-        return { date:k+"-15", label:k, weight:Math.round(arr.reduce((s,x)=>s+x.weight,0)/arr.length*10)/10,
-                 fat:fats.length?Math.round(fats.reduce((s,x)=>s+x.fat,0)/fats.length*10)/10:null };
-      });
+      points = allList.filter(x => { const d=parseLocalDate(x.date); return d>=start && d<=end; });
+    } else {
+      start = parseLocalDate(allList[0].date); end = parseLocalDate(latest.date); rangeLabel = "全期間";
+      points = allList.slice();
     }
-    const header = `<div style="display:flex;justify-content:space-between;font-size:0.68rem;color:#c4b5fd;font-weight:800;padding:0 2px 4px;"><span>${rangeLabel}</span><span>${fmt(start)} 〜 ${fmt(end)}・${filtered.length}件</span></div>`;
+    if (end <= start) end = addDaysD(start, 1);
+    const totalCount = points.reduce((s,pt)=>s+(pt.count||1),0);
+    const header = `<div style="display:flex;justify-content:space-between;gap:6px;font-size:0.68rem;color:#c4b5fd;font-weight:800;padding:0 2px 4px;"><span>${rangeLabel}</span><span>${range==="week"||range==="custom"||range==="all" ? `${fmt(start)} 〜 ${fmt(end)}・` : ""}${totalCount}件</span></div>`;
     if (!points.length) {
-      box.innerHTML = header + `<div style="text-align:center;color:#94a3b8;font-size:0.72rem;padding:12px;">選択期間内の計測データがありません</div>`;
+      box.innerHTML = header + `<div style="text-align:center;color:#94a3b8;font-size:0.72rem;padding:12px;">選択期間内の計測データがありません（◀▶・スワイプ・日付指定で移動できます）</div>`;
       return;
     }
     const weights = points.map(x=>x.weight);
     const minW = Math.min(...weights)-1, maxW = Math.max(...weights)+1;
-    const w=320,h=96, span=end-start;
+    const w=320,h=104, span=end-start;
     const coords = points.map((item,i)=>{
-      const x = 22 + Math.min(1,Math.max(0,(parseLocal(item.date)-start)/span))*(w-44);
-      const y = h-24-((item.weight-minW)/Math.max(0.1,maxW-minW))*(h-44);
+      let x;
+      if (range === "week") x = 22 + (item.slot/6)*(w-44);
+      else if (categorical) x = points.length===1 ? w/2 : 26 + (i/(points.length-1))*(w-52);
+      else x = 22 + Math.min(1,Math.max(0,(parseLocalDate(item.date)-start)/span))*(w-44);
+      const y = h-30-((item.weight-minW)/Math.max(0.1,maxW-minW))*(h-50);
       return {x,y,item,idx:i};
     });
     const pts = coords.map(c=>`${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
     const showLabel = coords.length<=14;
     const dots = coords.map(c=>{
       const sel = selectedBodyPointIdx===c.idx;
-      return `<g class="body-chart-dot" data-idx="${c.idx}" style="cursor:pointer;"><circle cx="${c.x}" cy="${c.y}" r="11" fill="transparent"/><circle cx="${c.x}" cy="${c.y}" r="${sel?5.2:3.6}" fill="${sel?"#fde047":"#f472b6"}" stroke="#090d16" stroke-width="1.2"/>${showLabel||sel?`<text x="${c.x}" y="${c.y-6}" text-anchor="middle" font-size="7" font-weight="bold" fill="${sel?"#fde047":"#fff"}">${c.item.weight}</text>`:""}</g>`;
+      const hl = highlightKey && c.item.key===highlightKey;
+      return `<g class="body-chart-dot" data-idx="${c.idx}" style="cursor:pointer;">${hl?`<circle cx="${c.x}" cy="${c.y}" r="9" fill="none" stroke="#fde047" stroke-width="1.6"/>`:""}<circle cx="${c.x}" cy="${c.y}" r="11" fill="transparent"/><circle cx="${c.x}" cy="${c.y}" r="${sel||hl?5.2:3.6}" fill="${sel||hl?"#fde047":"#f472b6"}" stroke="#090d16" stroke-width="1.2"/>${showLabel||sel||hl?`<text x="${c.x}" y="${c.y-8}" text-anchor="middle" font-size="7" font-weight="bold" fill="${sel||hl?"#fde047":"#fff"}">${c.item.weight}</text>`:""}</g>`;
     }).join("");
+    let axis = "";
+    if (range === "week") {
+      axis = axisLabels.map((t,i)=>`<text x="${22+(i/6)*(w-44)}" y="${h-8}" text-anchor="middle" font-size="6.5" fill="#94a3b8">${t}</text>`).join("");
+    } else if (categorical) {
+      const step = Math.max(1, Math.ceil(coords.length/8));
+      axis = coords.filter((c,i)=>i%step===0 || c.item.key===highlightKey).map(c=>{
+        const t = range==="month" ? `${c.item.key.slice(2,4)}/${Number(c.item.key.slice(5,7))}` : c.item.key;
+        return `<text x="${c.x}" y="${h-8}" text-anchor="middle" font-size="6.5" fill="${c.item.key===highlightKey?"#fde047":"#94a3b8"}">${t}</text>`;
+      }).join("");
+    } else {
+      axis = `<text x="22" y="${h-8}" font-size="7.5" fill="#94a3b8">${fmt(start)}</text><text x="${w-22}" y="${h-8}" text-anchor="end" font-size="7.5" fill="#94a3b8">${fmt(end)}</text>`;
+    }
     const first=points[0], last=points[points.length-1];
     const diff = Math.round((last.weight-first.weight)*10)/10;
-    box.innerHTML = header + `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:96px;display:block;">${coords.length>1?`<polyline fill="none" stroke="#a855f7" stroke-width="2" points="${pts}"/>`:""}${dots}<text x="22" y="${h-6}" font-size="7.5" fill="#94a3b8">${fmt(start)}</text><text x="${w-22}" y="${h-6}" text-anchor="end" font-size="7.5" fill="#94a3b8">${fmt(end)}</text></svg><div style="text-align:center;font-size:0.68rem;color:#94a3b8;">期間内変化：<strong style="color:${diff<=0?"#34d399":"#fbbf24"};">${diff>0?"+":""}${diff}kg</strong>（${first.weight}kg → ${last.weight}kg）</div>`;
+    const diffText = categorical ? `平均の推移：<strong style="color:${diff<=0?"#34d399":"#fbbf24"};">${diff>0?"+":""}${diff}kg</strong>（${first.label} ${first.weight}kg → ${last.label} ${last.weight}kg）`
+      : `期間内変化：<strong style="color:${diff<=0?"#34d399":"#fbbf24"};">${diff>0?"+":""}${diff}kg</strong>（${first.weight}kg → ${last.weight}kg）`;
+    box.innerHTML = header + `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:104px;display:block;">${coords.length>1?`<polyline fill="none" stroke="#a855f7" stroke-width="2" points="${pts}"/>`:""}${dots}${axis}</svg><div style="text-align:center;font-size:0.68rem;color:#94a3b8;">${diffText}</div>`;
     box.querySelectorAll(".body-chart-dot").forEach(el=>{
       el.addEventListener("click",()=>{
         const idx=Number(el.dataset.idx); selectedBodyPointIdx=idx;
         const rec=points[idx];
-        if (rec && detailBanner) detailBanner.innerHTML=`📅 <strong>${rec.label||rec.date}</strong> ／ ⚖️ 体重：<strong>${rec.weight} kg</strong> ／ 🔥 体脂肪率：<strong>${rec.fat!=null?rec.fat+"%":"未計測"}</strong>`;
+        if (rec && detailBanner) detailBanner.innerHTML=`📅 <strong>${rec.label||rec.date}</strong> ／ ⚖️ 体重：<strong>${rec.weight} kg</strong> ／ 🔥 体脂肪率：<strong>${rec.fat!=null?rec.fat+"%":"未計測"}</strong>${rec.count>1?` ／ ${rec.count}件の平均`:""}`;
         renderBodyMetricsChart();
       });
     });
@@ -5168,7 +5280,7 @@
       wrap.innerHTML = `
         <button type="button" class="cm-main" style="flex:1; min-width:0; background:none; border:none; color:#fff; text-align:left; cursor:pointer; padding:0;">
           <div style="font-size:0.62rem; color:#38bdf8; font-weight:bold;">${escapeHtml(item.chain)}</div>
-          <div style="font-size:0.74rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.name)}</div>
+          <div class="mp-name" style="font-size:${fitMenuNameRem(item.name,0.74)}rem; font-weight:800;">${escapeHtml(item.name)}</div>
           <div style="font-size:0.62rem; color:#94a3b8;">${item.kcal}kcal (P${item.p}/F${item.f}/C${item.c})</div>
         </button>
         ${mealPresetToggleBtnHtml(item.name)}
@@ -5192,15 +5304,15 @@
     document.querySelectorAll("#calPeriodTabs .period-tab-btn").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.period === period);
     });
-
-    const now = new Date();
-    const daysCount = period === "week" ? 7 : (period === "month" ? 30 : (period === "year" ? 365 : 1));
+    const { start: calStart, end: calEnd } = periodRangeOf(period, calAnchorStr);
+    const calStartKey = getLocalDateStr(calStart), calEndKey = getLocalDateStr(calEnd);
+    const navLabel = document.getElementById("calPeriodLabel");
+    if (navLabel) navLabel.textContent = periodLabelOf(period, calAnchorStr);
+    const anchorInput = document.getElementById("calAnchorDate");
+    if (anchorInput && anchorInput.value !== calAnchorStr) anchorInput.value = calAnchorStr;
     let sumKcal = 0, sumP = 0, sumF = 0, sumC = 0;
-    for (let i = 0; i < daysCount; i++) {
-      const dt = new Date(now);
-      dt.setDate(dt.getDate() - i);
-      const dk = getLocalDateStr(dt);
-      const logs = (appData.mealLogs && appData.mealLogs[dk]) || [];
+    for (let dt = new Date(calStart); dt <= calEnd; dt = addDaysD(dt, 1)) {
+      const logs = (appData.mealLogs && appData.mealLogs[getLocalDateStr(dt)]) || [];
       logs.forEach(item => {
         sumKcal += Number(item.kcal) || 0;
         sumP += Number(item.p) || 0;
@@ -5213,14 +5325,23 @@
     sumF = Math.round(sumF * 10) / 10;
     sumC = Math.round(sumC * 10) / 10;
 
-    const tar = (appData.calorieTargets && appData.calorieTargets[period]) || { kcal: 2200, p: 160, f: 60, c: 250 };
-    const periodTitleMap = { day: "🥗 今日のカロリー＆PFC", week: "🥗 過去1週間のカロリー＆PFC", month: "🥗 過去1ヶ月のカロリー＆PFC", year: "🥗 過去1年間のカロリー＆PFC" };
+    const daysInPeriod = Math.round((calEnd - calStart) / 86400000) + 1;
+    const baseTar = (appData.calorieTargets && appData.calorieTargets[period]) || { kcal: 2200, p: 160, f: 60, c: 250 };
+    const tarScale = period === "month" ? daysInPeriod / 30 : period === "year" ? daysInPeriod / 365 : 1;
+    const tar = { kcal: Math.round(baseTar.kcal * tarScale), p: Math.round(baseTar.p * tarScale), f: Math.round(baseTar.f * tarScale), c: Math.round(baseTar.c * tarScale) };
+    const isTodayAnchor = calAnchorStr === todayKey;
+    const periodTitleMap = {
+      day: isTodayAnchor ? "🥗 今日のカロリー＆PFC" : `🥗 ${calStart.getMonth()+1}/${calStart.getDate()}のカロリー＆PFC`,
+      week: `🥗 ${calStart.getMonth()+1}/${calStart.getDate()}〜${calEnd.getMonth()+1}/${calEnd.getDate()}のカロリー＆PFC`,
+      month: `🥗 ${calStart.getFullYear()}年${calStart.getMonth()+1}月のカロリー＆PFC`,
+      year: `🥗 ${calStart.getFullYear()}年のカロリー＆PFC`
+    };
     document.getElementById("calTodayHeader").textContent = periodTitleMap[period] || periodTitleMap.day;
     document.getElementById("kcalCurrentVal").textContent = sumKcal.toLocaleString();
     document.getElementById("kcalTargetVal").textContent = tar.kcal.toLocaleString();
 
     const isCheatToday = (appData.cheatDays || []).includes(todayKey);
-    document.getElementById("cheatDayActiveBanner").style.display = (period === "day" && isCheatToday) ? "block" : "none";
+    document.getElementById("cheatDayActiveBanner").style.display = (period === "day" && isTodayAnchor && isCheatToday) ? "block" : "none";
 
     const rem = tar.kcal - sumKcal;
     const remBadge = document.getElementById("kcalRemainBadge");
@@ -5229,7 +5350,7 @@
       remBadge.className = "kcal-remain ok";
     } else {
       remBadge.textContent = `${Math.abs(rem).toLocaleString()} kcal 超過`;
-      remBadge.className = isCheatToday && period === "day" ? "kcal-remain ok" : "kcal-remain over";
+      remBadge.className = isCheatToday && period === "day" && isTodayAnchor ? "kcal-remain ok" : "kcal-remain over";
     }
     document.getElementById("kcalProgressBar").style.width = `${Math.min(100, Math.round((sumKcal / Math.max(1, tar.kcal)) * 100))}%`;
 
@@ -5270,7 +5391,7 @@
       wrap.className = "meal-preset-btn";
       wrap.innerHTML = `
         <button type="button" class="mp-main" style="flex:1; min-width:0; background:none; border:none; color:#fff; text-align:left; cursor:pointer; padding:0;">
-          <div style="font-size:0.76rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(mp.name)}</div>
+          <div class="mp-name" style="font-size:${fitMenuNameRem(mp.name,0.76)}rem; font-weight:800;">${escapeHtml(mp.name)}</div>
           <div style="font-size:0.64rem; color:#94a3b8;">${mp.kcal}kcal (P${mp.p}/F${mp.f}/C${mp.c})</div>
         </button>
         <button type="button" class="mp-edit" title="編集" style="background:none; border:none; cursor:pointer; font-size:0.85rem; padding:4px;">✏️</button>
@@ -5283,20 +5404,25 @@
       presetGrid.appendChild(wrap);
     });
 
-    // 今日の食事ログ一覧
+    // 選択期間の食事ログ一覧
+    const mealLogTitle = document.getElementById("mealLogTitle");
+    if (mealLogTitle) mealLogTitle.textContent = period === "day" ? (isTodayAnchor ? "📝 今日の食事ログ" : `📝 ${calStart.getMonth()+1}/${calStart.getDate()}の食事ログ`) : `📝 ${periodLabelOf(period, calAnchorStr)}の食事ログ`;
     const todayMealList = document.getElementById("todayMealList");
     todayMealList.innerHTML = "";
-    const todayLogs = (appData.mealLogs && appData.mealLogs[todayKey]) || [];
-    if (todayLogs.length === 0) {
-      todayMealList.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.76rem; padding:12px;">今日の食事ログはまだありません</div>`;
+    const periodLogs = [];
+    for (let dt = new Date(calStart); dt <= calEnd; dt = addDaysD(dt, 1)) {
+      const dk = getLocalDateStr(dt);
+      ((appData.mealLogs && appData.mealLogs[dk]) || []).forEach((item, idx) => periodLogs.push({ dk, idx, item }));
+    }
+    if (periodLogs.length === 0) {
+      todayMealList.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.76rem; padding:12px;">選択期間の食事ログはまだありません</div>`;
     } else {
-      todayLogs.slice().reverse().forEach((item, revIdx) => {
-        const origIdx = todayLogs.length - 1 - revIdx;
+      periodLogs.slice().reverse().slice(0, 80).forEach(({ dk, idx, item }) => {
         const row = document.createElement("div");
         row.className = "meal-log-item";
         row.innerHTML = `
           <div style="min-width:0; padding-right:6px;">
-            <div style="font-size:0.78rem; font-weight:800; color:#fff;">${escapeHtml(item.name)} <span style="font-size:0.65rem; color:#94a3b8; font-weight:normal;">${item.time || ""}</span></div>
+            <div style="font-size:0.78rem; font-weight:800; color:#fff;">${escapeHtml(item.name)} <span style="font-size:0.65rem; color:#94a3b8; font-weight:normal;">${period === "day" ? "" : dk.slice(5) + " "}${item.time || ""}</span></div>
             <div style="font-size:0.68rem; color:#6ee7b7;">${item.kcal} kcal (P:${item.p}g / F:${item.f}g / C:${item.c}g)</div>
           </div>
           ${mealPresetToggleBtnHtml(item.name)}
@@ -5304,12 +5430,18 @@
         `;
         row.querySelector(".mp-toggle").addEventListener("click", () => toggleMealPreset(item.name, item.kcal, item.p, item.f, item.c));
         row.querySelector(".meal-log-del").addEventListener("click", () => {
-          appData.mealLogs[todayKey].splice(origIdx, 1);
+          appData.mealLogs[dk].splice(idx, 1);
           saveData(); renderAll();
           showToast("食事ログを削除しました");
         });
         todayMealList.appendChild(row);
       });
+      if (periodLogs.length > 80) {
+        const more = document.createElement("div");
+        more.style.cssText = "text-align:center;color:#64748b;font-size:0.7rem;padding:6px;";
+        more.textContent = `直近80件を表示中（全${periodLogs.length}件）`;
+        todayMealList.appendChild(more);
+      }
     }
 
     renderChainMenuSection();
@@ -7127,6 +7259,22 @@
       saveData(); renderBodyMetricsChart();
     });
   });
+  function shiftBodyAnchor(dir) {
+    const range = appData.bodyChartRange || "week";
+    if (range === "all" || range === "custom") return;
+    bodyAnchorStr = shiftAnchorStr(range, bodyAnchorStr, dir);
+    selectedBodyPointIdx = null;
+    renderBodyMetricsChart();
+  }
+  document.getElementById("bodyPrevBtn").addEventListener("click", () => shiftBodyAnchor(-1));
+  document.getElementById("bodyNextBtn").addEventListener("click", () => shiftBodyAnchor(1));
+  document.getElementById("bodyAnchorDate").addEventListener("change", e => {
+    if (!e.target.value) return;
+    bodyAnchorStr = e.target.value;
+    selectedBodyPointIdx = null;
+    renderBodyMetricsChart();
+  });
+  bindHorizontalSwipe(document.getElementById("bodyChartSvgBox"), shiftBodyAnchor);
   document.getElementById("bodyStartDate").addEventListener("change", renderBodyMetricsChart);
   document.getElementById("bodyEndDate").addEventListener("change", renderBodyMetricsChart);
 
@@ -7225,6 +7373,18 @@
       saveData(); renderCalorieSection();
     });
   });
+  function shiftCalAnchor(dir) {
+    calAnchorStr = shiftAnchorStr(appData.calPeriod || "day", calAnchorStr, dir);
+    renderCalorieSection();
+  }
+  document.getElementById("calPeriodPrevBtn").addEventListener("click", () => shiftCalAnchor(-1));
+  document.getElementById("calPeriodNextBtn").addEventListener("click", () => shiftCalAnchor(1));
+  document.getElementById("calAnchorDate").addEventListener("change", e => {
+    if (!e.target.value) return;
+    calAnchorStr = e.target.value;
+    renderCalorieSection();
+  });
+  bindHorizontalSwipe(document.getElementById("calSummaryCard"), shiftCalAnchor);
 
   function loadTargetInputsForPeriod(pKey) {
     const t = (appData.calorieTargets && appData.calorieTargets[pKey]) || { kcal: 2200, p: 160, f: 60, c: 250 };
