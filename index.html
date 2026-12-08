@@ -4957,7 +4957,8 @@
     bar.querySelector(".mp-dir").addEventListener("change", e => { prefs.dir = e.target.value; saveData(); rerender(); });
     bar.querySelector(".mp-attr").addEventListener("change", e => { prefs.attr = e.target.value; saveData(); rerender(); });
     bar.querySelector(".mp-rarity").addEventListener("change", e => { prefs.rarity = e.target.value; saveData(); rerender(); });
-    bar.querySelector(".mp-query").addEventListener("change", e => { prefs.query = e.target.value; saveData(); rerender(); });
+    const qEl = bar.querySelector(".mp-query"); let qTimer = null;
+    qEl.addEventListener("input", e => { clearTimeout(qTimer); const v = e.target.value; qTimer = setTimeout(() => { prefs.query = v; saveData(); rerender(); const nq = document.querySelector(".mp-query:focus") || [...document.querySelectorAll(".mp-query")].find(x => x.offsetParent !== null); if (nq) { nq.focus(); nq.setSelectionRange(nq.value.length, nq.value.length); } }, 250); });
   }
   function monsterOptionHtml(id) {
     const m = MONSTER_DEX.find(x => x.id === id);
@@ -5004,14 +5005,16 @@
         <div style="background:#090d16; border:1px solid #334155; border-radius:9px; padding:8px;">
           <div style="font-size:0.7rem; color:#bae6fd; font-weight:bold; margin-bottom:5px;">出発枠 (${exps.length}/2)：エリアとモンスターを選択</div>
           ${monsterPickerBarHtml()}
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:6px;">
-            <select id="selExpArea" style="background:#111827; color:#fff; border:1px solid #475569; border-radius:6px; padding:6px; font-size:0.72rem;">
-              ${EXPEDITION_AREAS.map(a => `<option value="${a.id}">${a.name} (${Math.round(a.durationSec/3600)}h)</option>`).join("")}
-            </select>
-            <select id="selExpMon" style="background:#111827; color:#fff; border:1px solid #475569; border-radius:6px; padding:6px; font-size:0.72rem;">
+          <select id="selExpArea" style="width:100%; background:#111827; color:#fff; border:1px solid #475569; border-radius:6px; padding:6px; font-size:0.72rem; margin-bottom:6px;">
+            ${EXPEDITION_AREAS.map(a => `<option value="${a.id}">${a.name} (${Math.round(a.durationSec/3600)}h)</option>`).join("")}
+          </select>
+          <div style="display:flex; align-items:center; gap:7px; margin-bottom:6px;">
+            <div class="exp-preview-art">${(() => { const ids = pickerMonsterIds(availableIds); const fm = ids.length ? MONSTER_DEX.find(x => x.id === ids[0]) : null; return fm ? renderMonsterSvg(fm, 34, getBuddyLevel(fm.id)) : ""; })()}</div>
+            <select id="selExpMon" style="flex:1; min-width:0; background:#111827; color:#fff; border:1px solid #475569; border-radius:6px; padding:6px; font-size:0.72rem;">
               ${pickerMonsterIds(availableIds).map(monsterOptionHtml).join("")}
             </select>
           </div>
+          <div style="font-size:0.64rem; color:#94a3b8; margin-bottom:6px;">候補 ${pickerMonsterIds(availableIds).length}体（全${availableIds.length}体）</div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:6px;">
             <button type="button" id="btnExpRecommend" style="background:#334155; color:#fde047; border:1px solid #f59e0b; border-radius:8px; padding:7px; font-size:0.74rem; font-weight:900; cursor:pointer;">⭐ おすすめ（最強）</button>
             <button type="button" id="btnExpFavorite" style="background:#334155; color:#fff; border:1px solid #475569; border-radius:8px; padding:7px; font-size:0.74rem; font-weight:900; cursor:pointer;">⭐ お気に入り切替</button>
@@ -5022,6 +5025,8 @@
     }
     panel.innerHTML = html;
     bindMonsterPickerBar(panel, renderExpeditionSection);
+    const expSel = panel.querySelector("#selExpMon");
+    if (expSel) expSel.addEventListener("change", () => { const mo = MONSTER_DEX.find(x => x.id === Number(expSel.value)); const art = panel.querySelector(".exp-preview-art"); if (mo && art) art.innerHTML = renderMonsterSvg(mo, 34, getBuddyLevel(mo.id)); });
     const recBtn = panel.querySelector("#btnExpRecommend");
     if (recBtn) recBtn.addEventListener("click", () => {
       const best = availableIds.slice().sort((a, b) => getMonsterPower(b) - getMonsterPower(a))[0];
